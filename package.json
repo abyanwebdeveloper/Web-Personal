@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Website & Panel Admin YANSHOES_WASH dengan Vercel Serverless API, Postgres, dan Blob Storage",
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   },
   "dependencies": {
     "@neon/config": "^1.18.1",

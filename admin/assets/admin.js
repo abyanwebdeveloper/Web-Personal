@@ -1422,7 +1422,9 @@
             '<label class="btn btn-soft" for="importFile">Impor data</label>' +
             '<input type="file" id="importFile" accept="application/json,.json" hidden>' +
             '</div>' +
-            '<p class="hint hint--block">Impor akan mengganti seluruh data di browser ini dengan isi berkas cadangan.</p>' +
+            '<p class="hint hint--block">' + (YW.isApiMode()
+                ? 'Impor akan mengganti seluruh data di database dengan isi berkas cadangan.'
+                : 'Impor akan mengganti seluruh data di browser ini dengan isi berkas cadangan.') + '</p>' +
             '</section>';
 
         html += '</div>';
