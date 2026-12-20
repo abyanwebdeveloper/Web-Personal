@@ -1,12 +1,10 @@
 /**
  * YANSHOES_WASH – lapisan data bersama untuk halaman depan & panel admin.
  *
- * Aplikasi ini sepenuhnya JavaScript statis (tanpa server). Data situs, struk,
- * dan akun disimpan di localStorage; berkas gambar (logo & testimoni) disimpan
- * di IndexedDB dengan nama file yang sama seperti versi PHP sebelumnya.
- *
- * Halaman publik memakai:  YW.init({ dataBase: 'data/' })
- * Panel admin memakai:     YW.init({ dataBase: '../data/' })
+ * Mendukung dua mode secara otomatis:
+ * 1. Mode Cloud (Vercel Serverless API + Postgres + Blob) saat /api tersedia.
+ * 2. Mode Lokal (localStorage + IndexedDB) sebagai fallback jika dibuka via
+ *    file:// atau server statis tanpa backend /api.
  */
 (function (global) {
     'use strict';
@@ -20,10 +18,10 @@
     };
 
     var DEFAULT_LOGO = 'assets/img/logo.jpeg';
-    var SESSION_IDLE_MS = 4 * 60 * 60 * 1000; // 4 jam, sama seperti versi PHP
+    var SESSION_IDLE_MS = 4 * 60 * 60 * 1000;
     var DEFAULT_ADMIN = {
         username: 'admin',
-        // bcrypt dari "admin123" (kompatibel dengan password_hash() PHP)
+        // bcrypt dari "admin123"
         password_hash: '$2y$12$vq9FvncRY3YwtSkATAArK.ABl52.S9PCH9B4M0LZiC69wtbeXKY6y'
     };
 
@@ -32,6 +30,24 @@
         'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
         'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
     ];
+
+    /* State cache untuk mode API */
+    var apiMode = false;
+    var apiError = '';
+    var apiBase = '/api';
+    var cache = {
+        site: null,
+        orders: [],
+        images: [],
+        auth: {
+            authenticated: false,
+            username: null,
+            isDefaultPassword: false,
+            lockedSeconds: 0,
+            lockedAt: 0
+        }
+    };
+    var remoteImageUrls = new Map();
 
     /* ----------------------------------------------------------------------
      * Helper umum
@@ -134,7 +150,6 @@
             hour + ':' + parts.minute + ':' + parts.second;
     }
 
-    /** "2026-12-19 10:30:00" -> "Sabtu, 19 Desember 2026" */
     function tanggalIndonesia(datetime) {
         var match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(datetime || ''));
         if (!match) return String(datetime || '');
@@ -143,7 +158,6 @@
             BULAN[Number(match[2]) - 1] + ' ' + match[1];
     }
 
-    /** "2026-12-19 10:30:00" -> "19/12/2026 10:30" */
     function tanggalPendek(datetime) {
         var match = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(datetime || ''));
         if (!match) return String(datetime || '');
@@ -182,6 +196,60 @@
         return String(path || '').split(/[\\/]/).pop();
     }
 
+    function fileStamp() {
+        return nowJakarta().replace(/[-: ]/g, '').replace(/^(\d{8})(\d{6})$/, '$1-$2');
+    }
+
+    /* ----------------------------------------------------------------------
+     * API HTTP helper
+     * ------------------------------------------------------------------- */
+
+    function apiRequest(path, options) {
+        var opts = Object.assign({ credentials: 'same-origin', cache: 'no-store' }, options || {});
+        return global.fetch(apiBase + path, opts).then(function (res) {
+            return res.text().then(function (text) {
+                var data = null;
+                try {
+                    data = text ? JSON.parse(text) : {};
+                } catch (err) {
+                    data = null;
+                }
+                if (!res.ok) {
+                    var msg = (data && (data.error || (data.errors && data.errors[0]))) ||
+                        ('Permintaan gagal (HTTP ' + res.status + ').');
+                    var error = new Error(msg);
+                    error.status = res.status;
+                    error.data = data;
+                    throw error;
+                }
+                return data || {};
+            });
+        });
+    }
+
+    function applySitePayload(payload) {
+        if (!payload || !payload.site) return;
+        cache.site = normalizeSite(payload.site);
+        cache.images = Array.isArray(payload.images) ? payload.images.slice() : [];
+        remoteImageUrls.clear();
+        cache.images.forEach(function (img) {
+            if (img && img.name && img.url) {
+                remoteImageUrls.set(img.name, img.url);
+            }
+        });
+    }
+
+    function applyAuthPayload(payload) {
+        if (!payload) return;
+        cache.auth = {
+            authenticated: Boolean(payload.authenticated),
+            username: payload.username || null,
+            isDefaultPassword: Boolean(payload.isDefaultPassword),
+            lockedSeconds: Number(payload.lockedSeconds) || 0,
+            lockedAt: Date.now()
+        };
+    }
+
     /* ----------------------------------------------------------------------
      * Data situs
      * ------------------------------------------------------------------- */
@@ -211,8 +279,13 @@
         site.subtitle = String(data.subtitle || '').trim() || defaults.subtitle;
         site.whatsapp = normalizeWhatsapp(data.whatsapp);
 
-        var logo = String(data.logo || '').replace(/^\/+/, '');
-        site.logo = logo !== '' ? logo : DEFAULT_LOGO;
+        var logoRaw = String(data.logo || '').trim();
+        if (/^(https?:\/\/|blob:)/i.test(logoRaw)) {
+            site.logo = logoRaw;
+        } else {
+            var logo = logoRaw.replace(/^\/+/, '');
+            site.logo = logo !== '' ? logo : DEFAULT_LOGO;
+        }
 
         var services = Array.isArray(data.services) ? data.services : [];
         var clean = [];
@@ -242,10 +315,17 @@
     }
 
     function getSite() {
+        if (apiMode && cache.site) {
+            return normalizeSite(cache.site);
+        }
         return normalizeSite(readJSON(KEYS.site, DEFAULT_SITE));
     }
 
     function saveSite(site) {
+        if (apiMode) {
+            cache.site = normalizeSite(site);
+            return true;
+        }
         return writeJSON(KEYS.site, normalizeSite(site));
     }
 
@@ -293,6 +373,9 @@
     }
 
     function getOrders() {
+        if (apiMode) {
+            return normalizeOrders(cache.orders);
+        }
         var stored = readJSON(KEYS.orders, []);
         if (stored && !Array.isArray(stored) && Array.isArray(stored.orders)) {
             stored = stored.orders;
@@ -301,6 +384,10 @@
     }
 
     function saveOrders(orders) {
+        if (apiMode) {
+            cache.orders = normalizeOrders(orders);
+            return true;
+        }
         return writeJSON(KEYS.orders, normalizeOrders(orders));
     }
 
@@ -334,7 +421,7 @@
     }
 
     /* ----------------------------------------------------------------------
-     * Akun admin & sesi (bcrypt.js dimuat di halaman admin)
+     * Akun admin & sesi
      * ------------------------------------------------------------------- */
 
     function bcryptLib() {
@@ -342,6 +429,12 @@
     }
 
     function getAdmin() {
+        if (apiMode) {
+            return {
+                username: cache.auth.username || 'admin',
+                password_hash: ''
+            };
+        }
         var stored = readJSON(KEYS.admin, null);
         if (!stored || typeof stored !== 'object' || !stored.username || !stored.password_hash) {
             return Object.assign({}, DEFAULT_ADMIN);
@@ -376,6 +469,9 @@
     }
 
     function isDefaultPassword(admin) {
+        if (apiMode) {
+            return Boolean(cache.auth.isDefaultPassword);
+        }
         var target = admin || getAdmin();
         return verifyPassword('admin123', target.password_hash);
     }
@@ -389,6 +485,12 @@
     }
 
     function loginLockedSeconds() {
+        if (apiMode) {
+            if (!cache.auth.lockedSeconds) return 0;
+            var elapsed = Math.floor((Date.now() - cache.auth.lockedAt) / 1000);
+            var rem = cache.auth.lockedSeconds - elapsed;
+            return rem > 0 ? rem : 0;
+        }
         var state = loginState();
         var remaining = state.lockedUntil - Date.now();
         return remaining > 0 ? Math.ceil(remaining / 1000) : 0;
@@ -425,6 +527,9 @@
     }
 
     function isLoggedIn() {
+        if (apiMode) {
+            return Boolean(cache.auth.authenticated);
+        }
         var data = session();
         if (!data || !data.user) return false;
         var last = parseInt(data.lastActivity, 10) || 0;
@@ -448,6 +553,9 @@
     }
 
     function currentAdminName() {
+        if (apiMode) {
+            return cache.auth.username || 'admin';
+        }
         var data = session();
         return data && data.user ? String(data.user) : 'admin';
     }
@@ -469,14 +577,72 @@
         return true;
     }
 
+    function loginAsync(username, password) {
+        if (!apiMode) {
+            if (loginLockedSeconds() > 0) {
+                return Promise.resolve({
+                    ok: false,
+                    lockedSeconds: loginLockedSeconds(),
+                    error: 'Terlalu banyak percobaan gagal.'
+                });
+            }
+            if (login(username, password)) {
+                return Promise.resolve({ ok: true });
+            }
+            registerLoginFailure();
+            return Promise.resolve({
+                ok: false,
+                lockedSeconds: loginLockedSeconds(),
+                error: 'Username atau password salah. Silakan coba lagi.'
+            });
+        }
+
+        return apiRequest('/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'login', username: username, password: password })
+        }).then(function (res) {
+            applyAuthPayload(res);
+            return apiRequest('/orders').then(function (ordersRes) {
+                cache.orders = normalizeOrders(ordersRes.orders || []);
+                return { ok: true };
+            }).catch(function () {
+                return { ok: true };
+            });
+        }).catch(function (err) {
+            var locked = err && err.data && err.data.lockedSeconds ? Number(err.data.lockedSeconds) : 0;
+            if (locked > 0) {
+                cache.auth.lockedSeconds = locked;
+                cache.auth.lockedAt = Date.now();
+            }
+            return {
+                ok: false,
+                lockedSeconds: locked,
+                error: err.message || 'Username atau password salah.'
+            };
+        });
+    }
+
     function logout() {
         try {
             global.sessionStorage.removeItem(KEYS.session);
         } catch (err) { /* abaikan */ }
+
+        if (!apiMode) {
+            return Promise.resolve();
+        }
+        cache.auth.authenticated = false;
+        cache.auth.username = null;
+        cache.orders = [];
+        return apiRequest('/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'logout' })
+        }).catch(function () { /* abaikan */ });
     }
 
     /* ----------------------------------------------------------------------
-     * Penyimpanan gambar (IndexedDB)
+     * Penyimpanan gambar (IndexedDB untuk mode lokal, Blob URL untuk mode API)
      * ------------------------------------------------------------------- */
 
     var DB_NAME = 'yanshoes-wash';
@@ -499,9 +665,7 @@
                     db.createObjectStore(DB_STORE, { keyPath: 'name' });
                 }
             };
-            request.onsuccess = function () {
-                resolve(request.result);
-            };
+            request.onsuccess = function () { resolve(request.result); };
             request.onerror = function () {
                 reject(request.error || new Error('Gagal membuka penyimpanan gambar.'));
             };
@@ -539,6 +703,9 @@
     }
 
     function listImages() {
+        if (apiMode) {
+            return Promise.resolve(cache.images.slice());
+        }
         return withStore('readonly', function (store) {
             return requestResult(store.getAll());
         }).then(function (rows) {
@@ -601,9 +768,9 @@
         }
     }
 
-    /** Muat semua URL gambar ke cache agar bisa dipakai render sinkron. */
     function loadImages() {
         return listImages().then(function (rows) {
+            if (apiMode) return rows;
             var missing = rows.filter(function (row) {
                 return !objectUrls.has(row.name);
             });
@@ -618,15 +785,17 @@
     }
 
     function imageUrl(name) {
+        if (apiMode && remoteImageUrls.has(name)) {
+            return remoteImageUrls.get(name) || '';
+        }
         return objectUrls.get(name) || '';
     }
 
-    /**
-     * Ubah path logo dari data menjadi URL yang bisa dipakai <img>.
-     * Path kustom (assets/img/logo-...jpg) diambil dari IndexedDB.
-     */
     function resolveLogo(path, assetBase) {
         var base = assetBase || '';
+        if (/^(https?:\/\/|blob:)/i.test(String(path || ''))) {
+            return path;
+        }
         var name = fileBaseName(path);
         if (name && objectUrls.has(name)) return objectUrls.get(name);
         if (!path || path === DEFAULT_LOGO) return base + DEFAULT_LOGO;
@@ -663,6 +832,273 @@
     }
 
     /* ----------------------------------------------------------------------
+     * Operasi mutasi terpadu (otomatis API Vercel atau penyimpanan lokal)
+     * ------------------------------------------------------------------- */
+
+    function saveServices(services) {
+        if (apiMode) {
+            return apiRequest('/services', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ services: services })
+            }).then(function (payload) {
+                applySitePayload(payload);
+                return true;
+            });
+        }
+        var next = Object.assign({}, getSite(), { services: services });
+        if (!saveSite(next)) {
+            return Promise.reject(new Error('Data gagal disimpan ke penyimpanan browser.'));
+        }
+        return Promise.resolve(true);
+    }
+
+    function saveIdentity(identity) {
+        if (apiMode) {
+            return apiRequest('/site', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(identity)
+            }).then(function (payload) {
+                applySitePayload(payload);
+                return true;
+            });
+        }
+        var latest = getSite();
+        latest.brand = identity.brand;
+        latest.subtitle = identity.subtitle;
+        latest.whatsapp = normalizeWhatsapp(identity.whatsapp);
+        if (!saveSite(latest)) {
+            return Promise.reject(new Error('Pengaturan gagal disimpan ke penyimpanan browser.'));
+        }
+        return Promise.resolve(true);
+    }
+
+    function uploadTestimonial(file, caption) {
+        if (apiMode) {
+            return apiRequest('/testimonials', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': file.type || 'application/octet-stream',
+                    'X-Caption': encodeURIComponent(caption || '')
+                },
+                body: file
+            }).then(function (payload) {
+                applySitePayload(payload);
+                return payload.name;
+            });
+        }
+        var extMatch = /\.(jpe?g|png|webp)$/i.exec(file.name || '');
+        var ext = extMatch ? extMatch[1].toLowerCase().replace('jpeg', 'jpg') : 'jpg';
+        var newName = 'sepatu-' + fileStamp() + '-' + randomHex(3) + '.' + ext;
+        return addImage(newName, file).then(function () {
+            var latest = getSite();
+            latest.testimonials[newName] = String(caption || '').slice(0, 100);
+            if (!saveSite(latest)) {
+                return removeImage(newName).then(function () {
+                    throw new Error('Data testimoni gagal disimpan.');
+                });
+            }
+            return newName;
+        });
+    }
+
+    function updateTestimonialCaption(name, caption) {
+        if (apiMode) {
+            return apiRequest('/testimonials', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: name, caption: caption })
+            }).then(function (payload) {
+                applySitePayload(payload);
+                return true;
+            });
+        }
+        var latest = getSite();
+        latest.testimonials[name] = caption;
+        if (!saveSite(latest)) {
+            return Promise.reject(new Error('Caption gagal disimpan.'));
+        }
+        return Promise.resolve(true);
+    }
+
+    function deleteTestimonial(name) {
+        if (apiMode) {
+            return apiRequest('/testimonials?name=' + encodeURIComponent(name), {
+                method: 'DELETE'
+            }).then(function (payload) {
+                applySitePayload(payload);
+                return true;
+            });
+        }
+        return removeImage(name).then(function () {
+            var latest = getSite();
+            delete latest.testimonials[name];
+            saveSite(latest);
+            return true;
+        });
+    }
+
+    function uploadLogo(file) {
+        if (apiMode) {
+            return apiRequest('/logo', {
+                method: 'POST',
+                headers: { 'Content-Type': file.type || 'application/octet-stream' },
+                body: file
+            }).then(function (payload) {
+                applySitePayload(payload);
+                return true;
+            });
+        }
+        var extMatch = /\.(jpe?g|png|webp)$/i.exec(file.name || '');
+        var ext = extMatch ? extMatch[1].toLowerCase().replace('jpeg', 'jpg') : 'jpg';
+        var newName = 'logo-' + fileStamp() + '-' + randomHex(3) + '.' + ext;
+        return addImage(newName, file).then(function () {
+            var latest = getSite();
+            var oldLogo = latest.logo;
+            latest.logo = 'assets/img/' + newName;
+            if (!saveSite(latest)) {
+                return removeImage(newName).then(function () {
+                    throw new Error('Pengaturan logo gagal disimpan.');
+                });
+            }
+            if (oldLogo.indexOf('assets/img/logo-') === 0) {
+                return removeImage(fileBaseName(oldLogo));
+            }
+            return true;
+        });
+    }
+
+    function resetLogo() {
+        if (apiMode) {
+            return apiRequest('/logo', { method: 'DELETE' }).then(function (payload) {
+                applySitePayload(payload);
+                return true;
+            });
+        }
+        var latest = getSite();
+        var oldLogo = latest.logo;
+        latest.logo = DEFAULT_LOGO;
+        if (!saveSite(latest)) {
+            return Promise.reject(new Error('Logo gagal dikembalikan.'));
+        }
+        if (oldLogo.indexOf('assets/img/logo-') === 0) {
+            return removeImage(fileBaseName(oldLogo)).catch(function () { return true; });
+        }
+        return Promise.resolve(true);
+    }
+
+    function createOrder(orderInput) {
+        if (apiMode) {
+            return apiRequest('/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(orderInput)
+            }).then(function (res) {
+                cache.orders = normalizeOrders(res.orders || []);
+                return res.order;
+            });
+        }
+
+        var site = getSite();
+        var serviceMap = {};
+        site.services.forEach(function (s) { serviceMap[s.id] = s; });
+
+        var items = [];
+        (orderInput.items || []).forEach(function (row) {
+            var svc = serviceMap[row.service || row.id];
+            var qty = parseInt(row.qty, 10) || 0;
+            if (svc && qty > 0) {
+                items.push({ name: svc.name, price: svc.price, qty: qty });
+            }
+        });
+        var total = items.reduce(function (sum, it) { return sum + it.price * it.qty; }, 0);
+        var paidDigits = String(orderInput.paid === undefined ? '' : orderInput.paid).replace(/\D+/g, '');
+        var paid = paidDigits === '' ? total : parseInt(paidDigits, 10);
+
+        var latestOrders = getOrders();
+        var order = {
+            id: nextOrderId(latestOrders),
+            created_at: nowJakarta(),
+            customer: String(orderInput.customer || '').trim(),
+            phone: normalizeWhatsapp(orderInput.phone || ''),
+            items: items,
+            total: total,
+            method: String(orderInput.method || 'Tunai'),
+            paid: paid,
+            change: paid - total,
+            note: String(orderInput.note || '').trim(),
+            cashier: currentAdminName()
+        };
+        latestOrders.push(order);
+        if (!saveOrders(latestOrders)) {
+            return Promise.reject(new Error('Struk gagal disimpan ke penyimpanan browser.'));
+        }
+        return Promise.resolve(order);
+    }
+
+    function deleteOrder(id) {
+        if (apiMode) {
+            return apiRequest('/orders?id=' + encodeURIComponent(id), {
+                method: 'DELETE'
+            }).then(function (res) {
+                cache.orders = normalizeOrders(res.orders || []);
+                return true;
+            });
+        }
+        var current = getOrders();
+        var remaining = current.filter(function (o) { return o.id !== id; });
+        if (remaining.length === current.length) {
+            return Promise.reject(new Error('Struk tidak ditemukan.'));
+        }
+        if (!saveOrders(remaining)) {
+            return Promise.reject(new Error('Struk gagal dihapus.'));
+        }
+        return Promise.resolve(true);
+    }
+
+    function updateAccount(data) {
+        if (apiMode) {
+            return apiRequest('/auth', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'updateAccount',
+                    username: data.username,
+                    currentPassword: data.currentPassword,
+                    newPassword: data.newPassword,
+                    confirmPassword: data.confirmPassword
+                })
+            }).then(function (res) {
+                cache.auth.username = res.username;
+                cache.auth.isDefaultPassword = Boolean(res.isDefaultPassword);
+                return res;
+            });
+        }
+
+        var admin = getAdmin();
+        var updated = {
+            username: data.username,
+            password_hash: admin.password_hash
+        };
+        var passwordChanged = false;
+        if (data.newPassword) {
+            updated.password_hash = hashPassword(data.newPassword);
+            passwordChanged = true;
+        }
+        if (!saveAdmin(updated)) {
+            return Promise.reject(new Error('Akun admin gagal disimpan.'));
+        }
+        try {
+            global.sessionStorage.setItem(KEYS.session, JSON.stringify({
+                user: updated.username,
+                lastActivity: Date.now()
+            }));
+        } catch (err) { /* abaikan */ }
+        return Promise.resolve({ ok: true, username: updated.username, passwordChanged: passwordChanged });
+    }
+
+    /* ----------------------------------------------------------------------
      * Inisialisasi & seed data
      * ------------------------------------------------------------------- */
 
@@ -678,14 +1114,9 @@
             });
     }
 
-    var initPromise = null;
-
-    function init(options) {
-        if (initPromise) return initPromise;
-        var opts = options || {};
-        var base = opts.dataBase || 'data/';
-
-        initPromise = Promise.resolve()
+    function initLocalFallback(base) {
+        apiMode = false;
+        return Promise.resolve()
             .then(function () {
                 if (hasKey(KEYS.site)) {
                     saveSite(readJSON(KEYS.site, DEFAULT_SITE));
@@ -716,6 +1147,58 @@
             .catch(function () {
                 return loadImages();
             });
+    }
+
+    var initPromise = null;
+
+    function init(options) {
+        if (initPromise) return initPromise;
+        var opts = options || {};
+        var base = opts.dataBase || 'data/';
+        var isAdminContext = Boolean(opts.admin) || base.indexOf('../') === 0;
+
+        if (!global.fetch || global.location.protocol === 'file:') {
+            initPromise = initLocalFallback(base);
+            return initPromise;
+        }
+
+        initPromise = apiRequest('/site')
+            .then(function (payload) {
+                if (!payload || !payload.site) {
+                    return initLocalFallback(base);
+                }
+                apiMode = true;
+                apiError = '';
+                applySitePayload(payload);
+
+                if (!isAdminContext) {
+                    return cache.images;
+                }
+
+                return apiRequest('/auth')
+                    .then(function (authRes) {
+                        applyAuthPayload(authRes);
+                        if (!authRes.authenticated) return [];
+                        return apiRequest('/orders').then(function (ordersRes) {
+                            cache.orders = normalizeOrders(ordersRes.orders || []);
+                            return cache.orders;
+                        });
+                    })
+                    .then(function () {
+                        return cache.images;
+                    });
+            })
+            .catch(function (err) {
+                // Status 500 berarti endpoint /api ada di server, tetapi DB/konfigurasi bermasalah
+                if (err && err.status >= 500) {
+                    apiMode = true;
+                    apiError = err.message || 'Gagal terhubung ke server API.';
+                    cache.site = normalizeSite(DEFAULT_SITE);
+                    cache.images = [];
+                    return [];
+                }
+                return initLocalFallback(base);
+            });
 
         return initPromise;
     }
@@ -744,6 +1227,9 @@
     }
 
     function exportData() {
+        if (apiMode) {
+            return apiRequest('/backup');
+        }
         return allImageRecords().then(function (records) {
             return Promise.all((records || []).map(function (record) {
                 return blobToDataUrl(record.blob).then(function (dataUrl) {
@@ -768,6 +1254,17 @@
     }
 
     function importData(payload) {
+        if (apiMode) {
+            return apiRequest('/backup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).then(function (res) {
+                applySitePayload(res);
+                return true;
+            });
+        }
+
         if (!payload || typeof payload !== 'object') {
             return Promise.reject(new Error('Berkas cadangan tidak valid.'));
         }
@@ -799,6 +1296,9 @@
         DEFAULT_SITE: DEFAULT_SITE,
 
         init: init,
+        isApiMode: function () { return apiMode; },
+        getApiError: function () { return apiError; },
+
         escapeHtml: escapeHtml,
         rupiah: rupiah,
         slugify: slugify,
@@ -815,12 +1315,16 @@
         getSite: getSite,
         saveSite: saveSite,
         normalizeSite: normalizeSite,
+        saveServices: saveServices,
+        saveIdentity: saveIdentity,
 
         getOrders: getOrders,
         saveOrders: saveOrders,
         nextOrderId: nextOrderId,
         findOrder: findOrder,
         orderTotal: orderTotal,
+        createOrder: createOrder,
+        deleteOrder: deleteOrder,
 
         getAdmin: getAdmin,
         saveAdmin: saveAdmin,
@@ -830,10 +1334,12 @@
         loginLockedSeconds: loginLockedSeconds,
         registerLoginFailure: registerLoginFailure,
         login: login,
+        loginAsync: loginAsync,
         logout: logout,
         isLoggedIn: isLoggedIn,
         requireAuth: requireAuth,
         currentAdminName: currentAdminName,
+        updateAccount: updateAccount,
 
         listImages: listImages,
         loadImages: loadImages,
@@ -842,6 +1348,12 @@
         addImage: addImage,
         removeImage: removeImage,
         clearImages: clearImages,
+        uploadTestimonial: uploadTestimonial,
+        updateTestimonialCaption: updateTestimonialCaption,
+        deleteTestimonial: deleteTestimonial,
+        uploadLogo: uploadLogo,
+        resetLogo: resetLogo,
+
         exportData: exportData,
         importData: importData
     };

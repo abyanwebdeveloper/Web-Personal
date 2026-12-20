@@ -93,21 +93,23 @@
             return;
         }
 
-        if (YW.login(username, password)) {
-            window.location.replace(nextTarget());
-            return;
-        }
-
-        YW.registerLoginFailure();
-        if (YW.loginLockedSeconds() > 0) {
-            clearAlerts();
-            updateLockState();
-        } else {
-            clearAlerts();
-            showAlert('error', escapeHtml('Username atau password salah. Silakan coba lagi.'));
-        }
-        passwordInput.value = '';
-        passwordInput.focus();
+        submitBtn.disabled = true;
+        YW.loginAsync(username, password).then(function (result) {
+            if (result && result.ok) {
+                window.location.replace(nextTarget());
+                return;
+            }
+            submitBtn.disabled = false;
+            if (YW.loginLockedSeconds() > 0) {
+                clearAlerts();
+                updateLockState();
+            } else {
+                clearAlerts();
+                showAlert('error', escapeHtml((result && result.error) || 'Username atau password salah. Silakan coba lagi.'));
+            }
+            passwordInput.value = '';
+            passwordInput.focus();
+        });
     });
 
     YW.init({ dataBase: '../data/' }).then(function () {
@@ -116,6 +118,11 @@
         if (YW.isLoggedIn()) {
             window.location.replace(nextTarget());
             return;
+        }
+
+        var apiErr = YW.getApiError ? YW.getApiError() : '';
+        if (apiErr) {
+            showAlert('error', escapeHtml(apiErr));
         }
 
         var logoUrl = YW.resolveLogo(site.logo, '../');

@@ -380,12 +380,6 @@
         });
     }
 
-    function fileStamp() {
-        // "2026-12-19 09:32:00" -> "20261219-093200"
-        var now = YW.nowJakarta();
-        return now.slice(0, 10).replace(/-/g, '') + '-' + now.slice(11, 19).replace(/:/g, '');
-    }
-
     /* ----------------------------------------------------------------------
      * VIEW: Dashboard
      * ------------------------------------------------------------------- */
@@ -693,18 +687,21 @@
                 message = 'Layanan "' + name + '" berhasil ditambahkan.';
             }
 
-            var nextSite = Object.assign({}, site, { services: updated });
-            if (YW.saveSite(nextSite)) {
+            var submitBtn = formEl.querySelector('button[type="submit"]');
+            if (submitBtn) submitBtn.disabled = true;
+
+            YW.saveServices(updated).then(function () {
                 flash('success', message);
                 navigate('#/layanan');
-            } else {
-                errs.push('Data gagal disimpan. Penyimpanan browser mungkin penuh atau diblokir.');
+            }).catch(function (err) {
+                if (submitBtn) submitBtn.disabled = false;
+                errs.push((err && err.message) || 'Data gagal disimpan.');
                 renderLayanan({}, {
                     editId: id,
                     errors: errs,
                     form: { id: id, name: name, price: priceRaw, desc: desc }
                 });
-            }
+            });
         });
 
         /* Hapus layanan */
@@ -722,13 +719,13 @@
                 }
 
                 var updated = services.filter(function (s) { return s.id !== deleteId; });
-                var nextSite = Object.assign({}, site, { services: updated });
-                if (YW.saveSite(nextSite)) {
+                YW.saveServices(updated).then(function () {
                     flash('success', 'Layanan berhasil dihapus.');
-                } else {
-                    flash('error', 'Layanan gagal dihapus karena data tidak dapat disimpan.');
-                }
-                navigate('#/layanan');
+                    navigate('#/layanan');
+                }).catch(function (err) {
+                    flash('error', (err && err.message) || 'Layanan gagal dihapus.');
+                    navigate('#/layanan');
+                });
             });
         });
     }
@@ -765,9 +762,10 @@
             '<div class="testi-admin-grid">';
 
         /* Form upload */
+        var maxFotoMb = YW.isApiMode() ? 4 : 6;
         html += '<section class="card form-card"><div class="card-head"><div>' +
             '<h2 class="card-title">Tambah foto</h2>' +
-            '<p class="card-subtitle">JPG, PNG, atau WebP · maks. 6 MB per foto.</p></div></div>' +
+            '<p class="card-subtitle">JPG, PNG, atau WebP · maks. ' + maxFotoMb + ' MB per foto.</p></div></div>' +
             errorBox('Foto belum berhasil diunggah:', errors) +
             '<form class="form" id="uploadForm" enctype="multipart/form-data">' +
             '<div class="field"><label for="foto">Foto sepatu</label>' +
@@ -835,6 +833,7 @@
             e.preventDefault();
             var file = fileInput.files && fileInput.files[0];
             var caption = root.querySelector('#caption').value.trim();
+            var maxBytes = maxFotoMb * 1024 * 1024;
             var errs = [];
 
             if (len(caption) > 100) errs.push('Caption maksimal 100 karakter.');
@@ -843,8 +842,8 @@
             } else {
                 var ext = imageExt(file);
                 if (!ext) errs.push('Format foto tidak didukung. Gunakan JPG, PNG, atau WebP.');
-                if (file.size <= 0) errs.push('Ukuran foto harus antara 1 byte dan 6 MB.');
-                else if (file.size > 6 * 1024 * 1024) errs.push('Ukuran foto melebihi batas maksimal 6 MB.');
+                if (file.size <= 0) errs.push('Ukuran foto harus antara 1 byte dan ' + maxFotoMb + ' MB.');
+                else if (file.size > maxBytes) errs.push('Ukuran foto melebihi batas maksimal ' + maxFotoMb + ' MB.');
             }
 
             if (errs.length > 0) {
@@ -852,7 +851,6 @@
                 return;
             }
 
-            var ext = imageExt(file);
             var submitBtn = root.querySelector('#uploadSubmit');
             if (submitBtn) submitBtn.disabled = true;
 
@@ -864,24 +862,13 @@
                     });
                     return;
                 }
-                var newName = 'sepatu-' + fileStamp() + '-' + YW.randomHex(3) + '.' + ext;
-                return YW.addImage(newName, file).then(function () {
-                    var latest = YW.getSite();
-                    latest.testimonials[newName] = len(caption) > 100 ? Array.from(caption).slice(0, 100).join('') : caption;
-                    if (!YW.saveSite(latest)) {
-                        return YW.removeImage(newName).then(function () {
-                            renderTestimoni({
-                                errors: ['Data testimoni gagal disimpan. Penyimpanan browser mungkin penuh.'],
-                                caption: caption
-                            });
-                        });
-                    }
+                return YW.uploadTestimonial(file, caption).then(function () {
                     flash('success', 'Foto testimoni berhasil diunggah dan langsung tampil di halaman depan.');
                     navigate('#/testimoni');
                 });
-            }).catch(function () {
+            }).catch(function (err) {
                 renderTestimoni({
-                    errors: ['Foto gagal disimpan ke penyimpanan browser. Coba lagi.'],
+                    errors: [(err && err.message) || 'Foto gagal diunggah. Coba lagi.'],
                     caption: caption
                 });
             });
@@ -906,14 +893,13 @@
                     return;
                 }
 
-                var latest = YW.getSite();
-                latest.testimonials[file] = caption;
-                if (YW.saveSite(latest)) {
+                YW.updateTestimonialCaption(file, caption).then(function () {
                     flash('success', 'Caption foto berhasil diperbarui.');
-                } else {
-                    flash('error', 'Caption gagal disimpan.');
-                }
-                navigate('#/testimoni');
+                    navigate('#/testimoni');
+                }).catch(function (err) {
+                    flash('error', (err && err.message) || 'Caption gagal disimpan.');
+                    navigate('#/testimoni');
+                });
             });
         });
 
@@ -929,14 +915,11 @@
                     return;
                 }
 
-                YW.removeImage(file).then(function () {
-                    var latest = YW.getSite();
-                    delete latest.testimonials[file];
-                    YW.saveSite(latest);
+                YW.deleteTestimonial(file).then(function () {
                     flash('success', 'Foto testimoni berhasil dihapus.');
                     navigate('#/testimoni');
-                }).catch(function () {
-                    flash('error', 'Foto gagal dihapus.');
+                }).catch(function (err) {
+                    flash('error', (err && err.message) || 'Foto gagal dihapus.');
                     navigate('#/testimoni');
                 });
             });
@@ -1073,15 +1056,13 @@
             btn.addEventListener('click', function () {
                 var id = btn.getAttribute('data-delete-order');
                 if (!window.confirm('Hapus struk ' + id + '? Tindakan ini tidak dapat dibatalkan.')) return;
-                var remaining = YW.getOrders().filter(function (o) { return o.id !== id; });
-                if (remaining.length === app.orders.length) {
-                    flash('error', 'Struk tidak ditemukan.');
-                } else if (YW.saveOrders(remaining)) {
+                YW.deleteOrder(id).then(function () {
                     flash('success', 'Struk berhasil dihapus.');
-                } else {
-                    flash('error', 'Struk gagal dihapus karena data tidak dapat disimpan.');
-                }
-                navigate('#/struk');
+                    navigate('#/struk');
+                }).catch(function (err) {
+                    flash('error', (err && err.message) || 'Struk gagal dihapus.');
+                    navigate('#/struk');
+                });
             });
         });
 
@@ -1285,33 +1266,27 @@
                 return;
             }
 
-            var latestOrders = YW.getOrders();
-            var order = {
-                id: YW.nextOrderId(latestOrders),
-                created_at: YW.nowJakarta(),
+            var submitBtn = strukForm.querySelector('button[type="submit"]');
+            if (submitBtn) submitBtn.disabled = true;
+
+            YW.createOrder({
                 customer: customer,
                 phone: phone,
-                items: items,
-                total: total,
+                items: postedItems,
                 method: method,
                 paid: paid,
-                change: paid - total,
-                note: note,
-                cashier: YW.currentAdminName()
-            };
-
-            latestOrders.push(order);
-            if (YW.saveOrders(latestOrders)) {
+                note: note
+            }).then(function (order) {
                 flash('success', 'Struk ' + order.id + ' berhasil dibuat.');
                 window.location.href = 'struk-cetak.html?id=' + encodeURIComponent(order.id) + '&baru=1';
-                return;
-            }
-
-            errs.push('Struk gagal disimpan. Penyimpanan browser mungkin penuh atau diblokir.');
-            renderStruk({
-                errors: errs,
-                form: { customer: customer, phone: phoneRaw, method: method, paid: paidRaw, note: note },
-                formItems: postedItems
+            }).catch(function (err) {
+                if (submitBtn) submitBtn.disabled = false;
+                errs.push((err && err.message) || 'Struk gagal disimpan.');
+                renderStruk({
+                    errors: errs,
+                    form: { customer: customer, phone: phoneRaw, method: method, paid: paidRaw, note: note },
+                    formItems: postedItems
+                });
             });
         });
     }
@@ -1422,11 +1397,13 @@
             '</div><span class="hint hint--block">Kosongkan kolom password baru jika hanya ingin mengganti username.</span>' +
             '<div class="form-actions"><button type="submit" class="btn btn-primary">' + SVG.check + ' Simpan akun</button></div></form></section>';
 
-        /* Cadangan data (karena data tersimpan di browser) */
+        /* Cadangan data */
         html += '<section class="card card--wide"><div class="card-head"><div>' +
             '<h2 class="card-title">Cadangan data</h2>' +
-            '<p class="card-subtitle">Seluruh data (situs, struk, akun, dan foto) tersimpan di browser ini. ' +
-            'Ekspor berkala agar data aman bila cache browser dibersihkan atau pindah perangkat.</p></div></div>' +
+            '<p class="card-subtitle">' + (YW.isApiMode()
+                ? 'Ekspor seluruh data (situs, layanan, testimoni, dan struk) dari database ke file JSON.'
+                : 'Seluruh data (situs, struk, akun, dan foto) tersimpan di browser ini. Ekspor berkala agar data aman bila cache browser dibersihkan atau pindah perangkat.') +
+            '</p></div></div>' +
             '<div class="form-actions">' +
             '<button type="button" class="btn btn-primary" id="exportBtn">Ekspor data (JSON)</button>' +
             '<label class="btn btn-soft" for="importFile">Impor data</label>' +
@@ -1464,19 +1441,18 @@
                 return;
             }
 
-            var latest = YW.getSite();
-            latest.brand = brand;
-            latest.subtitle = subtitle;
-            latest.whatsapp = waNormalized;
-            if (YW.saveSite(latest)) {
+            var identityBtn = root.querySelector('#identityForm button[type="submit"]');
+            if (identityBtn) identityBtn.disabled = true;
+
+            YW.saveIdentity({ brand: brand, subtitle: subtitle, whatsapp: waNormalized }).then(function () {
                 flash('success', 'Identitas toko berhasil diperbarui.');
                 navigate('#/pengaturan');
-            } else {
+            }).catch(function (err) {
                 renderPengaturan({
-                    identityErrors: ['Pengaturan gagal disimpan. Penyimpanan browser mungkin penuh atau diblokir.'],
+                    identityErrors: [(err && err.message) || 'Pengaturan gagal disimpan.'],
                     identity: { brand: brand, subtitle: subtitle, whatsapp: whatsappRaw }
                 });
-            }
+            });
         });
 
         /* Logo */
@@ -1499,7 +1475,6 @@
                 return;
             }
 
-            var ext = imageExt(file);
             var submitBtn = root.querySelector('#logoSubmit');
             if (submitBtn) submitBtn.disabled = true;
 
@@ -1508,29 +1483,12 @@
                     renderPengaturan({ logoErrors: ['File bukan gambar yang valid. Gunakan JPG, PNG, atau WebP.'] });
                     return;
                 }
-                var newName = 'logo-' + fileStamp() + '-' + YW.randomHex(3) + '.' + ext;
-                return YW.addImage(newName, file).then(function () {
-                    var latest = YW.getSite();
-                    var oldLogo = latest.logo;
-                    latest.logo = 'assets/img/' + newName;
-                    if (!YW.saveSite(latest)) {
-                        return YW.removeImage(newName).then(function () {
-                            renderPengaturan({
-                                logoErrors: ['Pengaturan logo gagal disimpan. Penyimpanan browser mungkin penuh.']
-                            });
-                        });
-                    }
-                    if (oldLogo.indexOf('assets/img/logo-') === 0) {
-                        return YW.removeImage(YW.fileBaseName(oldLogo)).then(function () {
-                            flash('success', 'Logo toko berhasil diperbarui.');
-                            navigate('#/pengaturan');
-                        });
-                    }
+                return YW.uploadLogo(file).then(function () {
                     flash('success', 'Logo toko berhasil diperbarui.');
                     navigate('#/pengaturan');
                 });
-            }).catch(function () {
-                renderPengaturan({ logoErrors: ['Logo gagal disimpan ke penyimpanan browser.'] });
+            }).catch(function (err) {
+                renderPengaturan({ logoErrors: [(err && err.message) || 'Logo gagal disimpan.'] });
             });
         });
 
@@ -1540,23 +1498,13 @@
                 e.preventDefault();
                 if (!window.confirm('Kembalikan logo ke tampilan bawaan?')) return;
 
-                var latest = YW.getSite();
-                var oldLogo = latest.logo;
-                latest.logo = YW.DEFAULT_LOGO;
-                if (!YW.saveSite(latest)) {
-                    flash('error', 'Logo gagal dikembalikan.');
-                    navigate('#/pengaturan');
-                    return;
-                }
-                var done = function () {
+                YW.resetLogo().then(function () {
                     flash('success', 'Logo dikembalikan ke logo bawaan.');
                     navigate('#/pengaturan');
-                };
-                if (oldLogo.indexOf('assets/img/logo-') === 0) {
-                    YW.removeImage(YW.fileBaseName(oldLogo)).then(done, done);
-                } else {
-                    done();
-                }
+                }).catch(function (err) {
+                    flash('error', (err && err.message) || 'Logo gagal dikembalikan.');
+                    navigate('#/pengaturan');
+                });
             });
         }
 
@@ -1574,7 +1522,7 @@
             }
             if (currentPassword === '') {
                 errs.push('Masukkan password saat ini untuk menyimpan perubahan akun.');
-            } else if (!YW.verifyPassword(currentPassword, admin.password_hash)) {
+            } else if (!YW.isApiMode() && !YW.verifyPassword(currentPassword, admin.password_hash)) {
                 errs.push('Password saat ini salah.');
             }
 
@@ -1582,7 +1530,7 @@
                 if (len(newPassword) < 8) errs.push('Password baru minimal 8 karakter.');
                 else if (len(newPassword) > 72) errs.push('Password baru maksimal 72 karakter.');
                 if (newPassword !== confirmPassword) errs.push('Konfirmasi password baru tidak sama.');
-                if (YW.verifyPassword(newPassword, admin.password_hash)) {
+                if (!YW.isApiMode() && YW.verifyPassword(newPassword, admin.password_hash)) {
                     errs.push('Password baru tidak boleh sama dengan password saat ini.');
                 }
             }
@@ -1592,41 +1540,28 @@
                 return;
             }
 
-            var updated = {
-                username: username,
-                password_hash: admin.password_hash
-            };
-            var passwordChanged = false;
-            if (newPassword !== '') {
-                try {
-                    updated.password_hash = YW.hashPassword(newPassword);
-                } catch (err) {
-                    renderPengaturan({
-                        accountErrors: ['Gagal memproses password baru. Muat ulang halaman lalu coba lagi.'],
-                        account: { username: username }
-                    });
-                    return;
-                }
-                passwordChanged = true;
-            }
+            var accountBtn = root.querySelector('#accountForm button[type="submit"]');
+            if (accountBtn) accountBtn.disabled = true;
 
-            if (YW.saveAdmin(updated)) {
-                try {
-                    sessionStorage.setItem('yanshoes.session.v1', JSON.stringify({
-                        user: updated.username,
-                        lastActivity: Date.now()
-                    }));
-                } catch (err) { /* abaikan */ }
-                flash('success', passwordChanged
+            YW.updateAccount({
+                username: username,
+                currentPassword: currentPassword,
+                newPassword: newPassword,
+                confirmPassword: confirmPassword
+            }).then(function (res) {
+                flash('success', res && res.passwordChanged
                     ? 'Username dan password admin berhasil diperbarui.'
                     : 'Username admin berhasil diperbarui.');
                 navigate('#/pengaturan');
-            } else {
+            }).catch(function (err) {
+                var list = err && err.data && Array.isArray(err.data.errors) && err.data.errors.length > 0
+                    ? err.data.errors
+                    : [(err && err.message) || 'Akun admin gagal disimpan.'];
                 renderPengaturan({
-                    accountErrors: ['Akun admin gagal disimpan. Penyimpanan browser mungkin diblokir.'],
+                    accountErrors: list,
                     account: { username: username }
                 });
-            }
+            });
         });
 
         /* Cadangan data */
@@ -1704,8 +1639,9 @@
         if (logoutForm) {
             logoutForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                YW.logout();
-                window.location.replace('login.html?logout=1');
+                Promise.resolve(YW.logout()).then(function () {
+                    window.location.replace('login.html?logout=1');
+                });
             });
         }
 

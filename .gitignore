@@ -1,0 +1,14 @@
+# Dependencies & environment
+node_modules/
+.env
+.env.local
+.env.*.local
+
+# Data sensitif / riwayat lokal
+data/admin.json
+data/orders.json
+
+# Vercel & file sistem
+.vercel
+.DS_Store
+Thumbs.db

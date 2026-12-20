@@ -1,0 +1,13 @@
+# Jangan publikasikan folder arsip, dokumentasi, dan berkas sensitif ke Vercel
+.git
+.gitignore
+.vercel
+.env
+.env.*
+node_modules
+README.md
+docs
+database
+legacy-php
+data/admin.json
+data/orders.json
