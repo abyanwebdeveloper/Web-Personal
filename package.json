@@ -8,6 +8,8 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@neon/config": "^1.18.1",
+    "@neon/env": "^2.1.30",
     "@neondatabase/serverless": "^0.10.4",
     "@vercel/blob": "^0.27.3",
     "bcryptjs": "^2.4.3"
