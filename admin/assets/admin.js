@@ -156,8 +156,7 @@
         var logoUrl = YW.resolveLogo(site.logo, '../');
 
         document.title = meta[0] + ' · Admin ' + site.brand;
-        var favicon = document.getElementById('favicon');
-        if (favicon) favicon.setAttribute('href', logoUrl);
+        YW.setFavicon('favicon', logoUrl, '../');
         var sidebarLogo = document.getElementById('sidebarLogo');
         if (sidebarLogo) sidebarLogo.src = logoUrl;
         var sidebarBrand = document.getElementById('sidebarBrand');

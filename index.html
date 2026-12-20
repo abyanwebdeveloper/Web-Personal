@@ -7,95 +7,141 @@
     <title>YANSHOES_WASH – Cuci Sepatu Pribadi</title>
     <meta name="description" content="YANSHOES_WASH, jasa cuci sepatu pribadi.">
     <meta name="theme-color" content="#0a8f9c">
-    <link rel="icon" href="assets/img/logo.jpeg">
+    <link rel="icon" type="image/png" href="assets/img/favicon-round.png" id="favicon">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap"
         rel="stylesheet">
-
-    <style>
-        :root {
-            --teal: #0a8f9c;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        html,
-        body {
-            height: 100%;
-            margin: 0;
-        }
-
-        body {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            padding: 32px 20px;
-            background: var(--teal);
-            color: #ffffff;
-            font-family: "Figtree", "Segoe UI", Arial, sans-serif;
-            text-align: center;
-        }
-
-        .portal {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            max-width: 440px;
-            width: 100%;
-        }
-
-        .portal-logo {
-            display: block;
-            width: 132px;
-            height: 132px;
-            object-fit: cover;
-            border-radius: 50%;
-            background: #ffffff;
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
-        }
-
-        .portal-brand {
-            margin: 28px 0 0;
-            font-family: "Bricolage Grotesque", "Segoe UI", Arial, sans-serif;
-            font-size: clamp(1.6rem, 5vw, 2.2rem);
-            font-weight: 800;
-            letter-spacing: 0.02em;
-        }
-
-        .portal-subtitle {
-            margin: 10px 0 0;
-            font-size: clamp(1rem, 3.2vw, 1.2rem);
-            font-weight: 400;
-            color: rgba(255, 255, 255, 0.88);
-        }
-
-        .portal-foot {
-            margin: 36px 0 0;
-            font-size: 0.92rem;
-            color: rgba(255, 255, 255, 0.82);
-        }
-    </style>
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 
-<body>
-    <main class="portal">
-        <img class="portal-logo" src="assets/img/logo.jpeg" alt="Logo YANSHOES_WASH" width="132" height="132">
+<body data-brand="YANSHOES_WASH">
 
-        <h1 class="portal-brand">YANSHOES_WASH</h1>
-        <p class="portal-subtitle">Cuci Sepatu Pribadi</p>
+    <header class="topbar">
+        <a class="wordmark" href="#atas" aria-label="YANSHOES_WASH">
+            <span class="wordmark-logo">
+                <img src="assets/img/logo.jpeg" alt="" width="34" height="34" id="navLogo">
+            </span>
+            <span id="brandWordmark">YANSHOES_WASH</span>
+        </a>
+        <nav class="topbar-nav">
+            <a class="topbar-text" href="#testimoni">Testimoni</a>
+            <a class="topbar-link" href="#harga">Lihat harga</a>
+        </nav>
+    </header>
 
-        <p class="portal-foot">© <span id="year">2026</span> YANSHOES_WASH</p>
+    <main id="atas">
+
+        <!-- HERO -->
+        <section class="hero">
+            <div class="hero-text">
+                <p class="hero-kicker" id="heroKicker">Cuci Sepatu Pribadi</p>
+                <h1>Sepatu bersih,<br>langkah lebih percaya diri.</h1>
+                <p class="hero-lead">
+                    Dua pilihan cuci yang jelas dan harga yang terjangkau.
+                    Pilih sesuai kondisi sepatumu.
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="#harga">Lihat harga</a>
+                </div>
+            </div>
+
+            <div class="hero-visual" id="bubbleField">
+                <div class="logo-disc">
+                    <img src="assets/img/logo.jpeg" alt="Logo YANSHOES_WASH" width="500" height="500" id="heroLogo">
+                </div>
+                <!-- gelembung dibuat oleh JavaScript -->
+            </div>
+        </section>
+
+        <!-- TESTIMONI -->
+        <section class="testi" id="testimoni">
+            <div class="testi-head">
+                <h2>Testimoni pelanggan</h2>
+                <p>Foto sepatu pelanggan setelah dicuci.</p>
+            </div>
+
+            <div class="polaroids" id="polaroids">
+                <!-- foto testimoni dirender oleh JavaScript -->
+            </div>
+        </section>
+
+        <!-- HARGA -->
+        <section class="pricing" id="harga">
+            <div class="pricing-head">
+                <h2>Harga cuci sepatu</h2>
+                <p>Harga per pasang. Atur jumlah untuk melihat total.</p>
+            </div>
+
+            <div id="pricingBody">
+                <!-- layanan & harga dirender oleh JavaScript -->
+            </div>
+
+            <div class="total-bar" id="totalBar">
+                <div>
+                    <p class="total-label">Total pesanan</p>
+                    <p class="total-val" id="totalVal">Rp 0</p>
+                </div>
+                <p class="total-hint" id="totalHint">Belum ada sepatu dipilih.</p>
+                <a class="btn btn-light" id="waBtn" href="#" aria-disabled="true">Pesan lewat WhatsApp</a>
+            </div>
+        </section>
+
     </main>
 
-    <script>
-        document.getElementById('year').textContent = String(new Date().getFullYear());
-    </script>
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <div class="footer-brand-head">
+                    <img src="assets/img/logo.jpeg" alt="" width="52" height="52" id="footerLogo">
+                    <div>
+                        <p class="footer-name"><strong id="footerBrand">YANSHOES_WASH</strong></p>
+                        <p class="footer-sub" id="footerSubtitle">Cuci Sepatu Pribadi</p>
+                    </div>
+                </div>
+                <p class="footer-desc">
+                    Perawatan cuci sepatu yang rapi, bersih, dan transparan dengan pilihan layanan sesuai kondisi sepatumu.
+                </p>
+            </div>
+
+            <div class="footer-col">
+                <h2 class="footer-heading">Navigasi</h2>
+                <ul class="footer-links">
+                    <li><a href="#atas">Beranda</a></li>
+                    <li><a href="#testimoni">Testimoni Pelanggan</a></li>
+                    <li><a href="#harga">Daftar Harga</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h2 class="footer-heading">Pemesanan</h2>
+                <p class="footer-note">Atur jumlah pasang di kalkulator harga lalu kirim pesanan langsung lewat WhatsApp.</p>
+                <a class="footer-wa" id="footerWa" href="#" target="_blank" rel="noopener" hidden>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20.5 11.6a8.4 8.4 0 0 1-12.3 7.4L3.5 20.5l1.6-4.5a8.4 8.4 0 1 1 15.4-4.4z" />
+                    </svg>
+                    <span>Chat WhatsApp</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p class="copy">© <span id="footerYear">2026</span> <span id="footerBrand2">YANSHOES_WASH</span>. Seluruh hak cipta dilindungi.</p>
+            <a class="footer-top" href="#atas">Kembali ke atas ↑</a>
+        </div>
+    </footer>
+
+    <dialog class="lightbox" id="lightbox">
+        <form method="dialog"><button class="lightbox-close" aria-label="Tutup foto">×</button></form>
+        <img src="" alt="">
+        <p class="lightbox-caption"></p>
+    </dialog>
+
+    <script src="assets/js/store.js"></script>
+    <script src="assets/js/app.js"></script>
 </body>
 
 </html>

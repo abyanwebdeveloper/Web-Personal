@@ -152,9 +152,8 @@ Web-Personal/
 │   └── testimonials.js
 ├── assets/                     # CSS, gambar bawaan, & store.js / app.js
 ├── data/                       # Seed data awal (site.json)
-├── database/                   # Skema PostgreSQL & arsip SQL MySQL
-├── docs/                       # Dokumentasi analisis & ringkasan perubahan
-└── legacy-php/                 # Arsip versi PHP lama (diabaikan saat deploy Vercel)
+├── database/                   # Skema PostgreSQL (Vercel Postgres / Neon)
+└── docs/                       # Dokumentasi analisis & panduan run
 ```
 
 ---

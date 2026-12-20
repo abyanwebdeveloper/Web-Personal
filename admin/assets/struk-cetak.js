@@ -15,8 +15,7 @@
         var isNew = new URLSearchParams(window.location.search).has('baru');
         var logoUrl = YW.resolveLogo(site.logo, '../');
         var total = YW.orderTotal(order);
-        var favicon = document.getElementById('favicon');
-        if (favicon) favicon.setAttribute('href', logoUrl);
+        YW.setFavicon('favicon', logoUrl, '../');
 
         document.title = 'Struk ' + order.id + ' · ' + site.brand;
         var footBrand = document.getElementById('strukBrandFoot');

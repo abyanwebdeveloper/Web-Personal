@@ -126,8 +126,7 @@
         }
 
         var logoUrl = YW.resolveLogo(site.logo, '../');
-        var favicon = document.getElementById('favicon');
-        if (favicon) favicon.setAttribute('href', logoUrl);
+        YW.setFavicon('favicon', logoUrl, '../');
         var logo = document.getElementById('loginLogo');
         if (logo) logo.src = logoUrl;
 

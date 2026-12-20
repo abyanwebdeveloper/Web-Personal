@@ -5,14 +5,8 @@
 --   * data/site.json     -> tabel `site`, `services`, `testimonials`
 --   * data/admin.json    -> tabel `admins`
 --   * data/orders.json   -> tabel `orders`, `order_items`
---   * includes/app.php   -> data bawaan (default_site) untuk `services`
 --
--- Cara impor lewat phpMyAdmin:
---   1. Buka phpMyAdmin -> tab "Import"
---   2. Pilih file database/yanshoes_wash.sql
---   3. Klik "Go" / "Kirim" (database `yanshoes_wash` dibuat otomatis)
---
--- Atau lewat terminal:
+-- Cara impor lewat terminal:
 --   mysql -u root -p < database/yanshoes_wash.sql
 -- =====================================================================
 
@@ -66,7 +60,7 @@ CREATE TABLE `services` (
   KEY `idx_services_sort` (`sort_order`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Layanan bawaan dari default_site() di includes/app.php
+-- Layanan bawaan
 INSERT INTO `services` (`id`, `name`, `price`, `description`, `sort_order`) VALUES
 ('simple', 'Simple Clean', 10000, 'Pembersihan ringan untuk sepatu yang hanya perlu dirapikan dan disegarkan.', 1),
 ('deep',   'Deep Clean',   12000, 'Pembersihan lebih menyeluruh untuk sepatu yang kotor dan butuh perawatan lebih.', 2);
@@ -95,7 +89,7 @@ CREATE TABLE `testimonials` (
 CREATE TABLE `admins` (
   `id`            INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `username`      VARCHAR(50)  NOT NULL,
-  `password_hash` VARCHAR(255) NOT NULL COMMENT 'Hash bcrypt dari password_hash() PHP',
+  `password_hash` VARCHAR(255) NOT NULL COMMENT 'Hash bcrypt',
   `created_at`    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at`    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),

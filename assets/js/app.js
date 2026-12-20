@@ -105,7 +105,6 @@
     function renderSite(site, photos) {
         var brand = site.brand;
         var logoUrl = YW.resolveLogo(site.logo, '');
-        var favicon = document.getElementById('favicon');
         var metaDesc = document.querySelector('meta[name="description"]');
 
         document.title = brand + ' – ' + site.subtitle;
@@ -119,7 +118,7 @@
                 ? brand + ', jasa cuci sepatu pribadi. ' + priceList.join(', ') + '.'
                 : brand + ', jasa cuci sepatu pribadi.');
         }
-        if (favicon) favicon.setAttribute('href', logoUrl);
+        YW.setFavicon('favicon', logoUrl, '');
 
         setText('brandWordmark', brand);
         setText('heroKicker', site.subtitle);
@@ -128,6 +127,8 @@
         setText('footerBrand2', brand);
         setText('footerYear', String(new Date().getFullYear()));
 
+        var navLogo = document.getElementById('navLogo');
+        if (navLogo) navLogo.src = logoUrl;
         var heroLogo = document.getElementById('heroLogo');
         if (heroLogo) {
             heroLogo.src = logoUrl;
@@ -148,6 +149,18 @@
                 waBtn.hidden = true;
                 waBtn.setAttribute('aria-disabled', 'true');
                 waBtn.href = '#';
+            }
+        }
+
+        var footerWa = document.getElementById('footerWa');
+        if (footerWa) {
+            if (site.whatsapp !== '') {
+                footerWa.hidden = false;
+                footerWa.href = 'https://wa.me/' + site.whatsapp + '?text=' +
+                    encodeURIComponent('Halo ' + brand + ', saya mau tanya layanan cuci sepatu.');
+            } else {
+                footerWa.hidden = true;
+                footerWa.href = '#';
             }
         }
 
@@ -341,6 +354,165 @@
     }
 
     /* ----------------------------------------------------------------------
+     * Scroll animation ala ReactBits (SplitText + BlurReveal + Parallax)
+     * ------------------------------------------------------------------- */
+
+    function splitTextIntoWords(el, baseDelay, stepMs) {
+        if (!el || el.dataset.rbSplitDone === '1') return;
+        el.dataset.rbSplitDone = '1';
+        el.classList.add('rb-split');
+
+        var wordIndex = 0;
+        var nodes = Array.prototype.slice.call(el.childNodes);
+        var frag = document.createDocumentFragment();
+
+        nodes.forEach(function (node) {
+            if (node.nodeType === 3) {
+                var parts = String(node.nodeValue || '').split(/(\s+)/);
+                parts.forEach(function (part) {
+                    if (!part) return;
+                    if (/^\s+$/.test(part)) {
+                        frag.appendChild(document.createTextNode(part));
+                    } else {
+                        var mask = document.createElement('span');
+                        mask.className = 'rb-word-mask';
+                        var word = document.createElement('span');
+                        word.className = 'rb-word';
+                        word.textContent = part;
+                        word.style.setProperty('--rb-delay', (baseDelay + wordIndex * stepMs) + 'ms');
+                        wordIndex++;
+                        mask.appendChild(word);
+                        frag.appendChild(mask);
+                    }
+                });
+            } else {
+                frag.appendChild(node.cloneNode(true));
+            }
+        });
+
+        el.innerHTML = '';
+        el.appendChild(frag);
+    }
+
+    function markReveal(el, opts) {
+        if (!el) return;
+        var cfg = opts || {};
+        el.classList.add('rb-reveal');
+        if (cfg.delay !== undefined) el.style.setProperty('--rb-delay', cfg.delay + 'ms');
+        if (cfg.y !== undefined) el.style.setProperty('--rb-y', cfg.y + 'px');
+        if (cfg.scale !== undefined) el.style.setProperty('--rb-scale', String(cfg.scale));
+    }
+
+    function initReactBitsScroll() {
+        if (reduceMotion || !('IntersectionObserver' in window)) return;
+
+        document.documentElement.classList.add('rb-ready');
+
+        /* 1. Progress bar di topbar */
+        var topbar = document.querySelector('.topbar');
+        var progressBar = null;
+        if (topbar && !topbar.querySelector('.scroll-progress')) {
+            progressBar = document.createElement('span');
+            progressBar.className = 'scroll-progress';
+            progressBar.setAttribute('aria-hidden', 'true');
+            topbar.appendChild(progressBar);
+        }
+
+        /* 2. Hero SplitText + BlurReveal */
+        var heroTargets = [];
+        var heroKicker = document.querySelector('.hero-kicker');
+        var heroTitle = document.querySelector('.hero h1');
+        var heroLead = document.querySelector('.hero-lead');
+        var heroActions = document.querySelector('.hero-actions');
+        var heroVisual = document.getElementById('bubbleField');
+
+        markReveal(heroKicker, { delay: 40, y: 18, scale: 0.96 });
+        if (heroTitle) splitTextIntoWords(heroTitle, 90, 55);
+        markReveal(heroLead, { delay: 280, y: 22, scale: 0.98 });
+        markReveal(heroActions, { delay: 380, y: 20, scale: 0.96 });
+
+        [heroKicker, heroTitle, heroLead, heroActions, heroVisual].forEach(function (el) {
+            if (el) heroTargets.push(el);
+        });
+
+        /* 3. Section headings & staggered cards */
+        var testiTitle = document.querySelector('.testi-head h2');
+        var testiSub = document.querySelector('.testi-head p');
+        if (testiTitle) splitTextIntoWords(testiTitle, 0, 60);
+        markReveal(testiSub, { delay: 140, y: 20, scale: 0.98 });
+
+        document.querySelectorAll('.polaroid').forEach(function (card, i) {
+            markReveal(card, { delay: (i % 3) * 95 + Math.floor(i / 3) * 60, y: 36, scale: 0.94 });
+        });
+
+        var pricingTitle = document.querySelector('.pricing-head h2');
+        var pricingSub = document.querySelector('.pricing-head p');
+        if (pricingTitle) splitTextIntoWords(pricingTitle, 0, 60);
+        markReveal(pricingSub, { delay: 140, y: 20, scale: 0.98 });
+
+        document.querySelectorAll('.tag').forEach(function (tag, i) {
+            markReveal(tag, { delay: (i % 2) * 120, y: 40, scale: 0.95 });
+        });
+
+        markReveal(document.querySelector('.tags-empty'), { delay: 100, y: 24, scale: 0.97 });
+        markReveal(document.getElementById('totalBar'), { delay: 120, y: 28, scale: 0.97 });
+        markReveal(document.querySelector('.footer'), { delay: 80, y: 24, scale: 0.98 });
+
+        /* 4. Trigger hero masuk langsung setelah render */
+        requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+                heroTargets.forEach(function (el) {
+                    el.classList.add('is-visible');
+                });
+            });
+        });
+
+        /* 5. IntersectionObserver untuk elemen saat di-scroll */
+        var scrollTargets = document.querySelectorAll(
+            '.testi .rb-split, .testi .rb-reveal, .pricing .rb-split, .pricing .rb-reveal, .footer.rb-reveal'
+        );
+
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    io.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
+
+        scrollTargets.forEach(function (el) {
+            io.observe(el);
+        });
+
+        /* 6. Scroll-linked progress & subtle hero parallax */
+        var ticking = false;
+        function updateOnScroll() {
+            ticking = false;
+            var scrollY = window.scrollY || window.pageYOffset || 0;
+            var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            var progress = Math.min(1, Math.max(0, scrollY / maxScroll));
+
+            if (topbar) topbar.classList.toggle('is-scrolled', scrollY > 12);
+            if (progressBar) progressBar.style.setProperty('--scroll-progress', progress.toFixed(4));
+
+            if (heroVisual) {
+                var heroProgress = Math.min(1, Math.max(0, scrollY / 520));
+                heroVisual.style.setProperty('--rb-logo-parallax', (-heroProgress * 26).toFixed(1) + 'px');
+                heroVisual.style.setProperty('--rb-field-parallax', (heroProgress * 14).toFixed(1) + 'px');
+            }
+        }
+
+        window.addEventListener('scroll', function () {
+            if (!ticking) {
+                ticking = true;
+                requestAnimationFrame(updateOnScroll);
+            }
+        }, { passive: true });
+        updateOnScroll();
+    }
+
+    /* ----------------------------------------------------------------------
      * Mulai
      * ------------------------------------------------------------------- */
 
@@ -356,6 +528,7 @@
             initPricing();
             initSwing();
             initLightbox();
+            initReactBitsScroll();
         });
     }).catch(function () {
         // Tetap tampilkan konten bawaan bila penyimpanan gagal.
@@ -364,5 +537,6 @@
         initPricing();
         initSwing();
         initLightbox();
+        initReactBitsScroll();
     });
 })();

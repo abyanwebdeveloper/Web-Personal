@@ -1296,6 +1296,74 @@
     }
 
     /* ----------------------------------------------------------------------
+     * Favicon bulat dinamis (default static PNG + canvas clip untuk logo kustom)
+     * ------------------------------------------------------------------- */
+
+    var lastFaviconSrc = '';
+
+    function setFavicon(elOrId, logoUrl, assetBase) {
+        var el = typeof elOrId === 'string' ? global.document.getElementById(elOrId) : elOrId;
+        if (!el) return;
+
+        var base = assetBase || '';
+        var defaultIcon = base + 'assets/img/favicon-round.png';
+        if (!logoUrl || String(logoUrl).indexOf(DEFAULT_LOGO) !== -1) {
+            lastFaviconSrc = defaultIcon;
+            el.setAttribute('type', 'image/png');
+            el.setAttribute('href', defaultIcon);
+            return;
+        }
+
+        if (lastFaviconSrc === logoUrl) return;
+        lastFaviconSrc = logoUrl;
+
+        var img = new global.Image();
+        if (/^https?:\/\//i.test(logoUrl)) {
+            img.crossOrigin = 'anonymous';
+        }
+        img.onload = function () {
+            try {
+                var size = 128;
+                var canvas = global.document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                var ctx = canvas.getContext('2d');
+                if (!ctx) throw new Error('no ctx');
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(size / 2, size / 2, size / 2 - 2, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.clip();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, size, size);
+
+                var side = Math.min(img.naturalWidth || size, img.naturalHeight || size);
+                var sx = ((img.naturalWidth || size) - side) / 2;
+                var sy = ((img.naturalHeight || size) - side) / 2;
+                ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+                ctx.restore();
+
+                ctx.beginPath();
+                ctx.arc(size / 2, size / 2, size / 2 - 3, 0, Math.PI * 2);
+                ctx.lineWidth = 6;
+                ctx.strokeStyle = '#0a8f9c';
+                ctx.stroke();
+
+                el.setAttribute('type', 'image/png');
+                el.setAttribute('href', canvas.toDataURL('image/png'));
+            } catch (err) {
+                el.setAttribute('href', logoUrl);
+            }
+        };
+        img.onerror = function () {
+            el.setAttribute('href', defaultIcon);
+        };
+        img.src = logoUrl;
+    }
+
+    /* ----------------------------------------------------------------------
      * Ekspor API global
      * ------------------------------------------------------------------- */
 
@@ -1353,6 +1421,7 @@
         loadImages: loadImages,
         imageUrl: imageUrl,
         resolveLogo: resolveLogo,
+        setFavicon: setFavicon,
         addImage: addImage,
         removeImage: removeImage,
         clearImages: clearImages,
