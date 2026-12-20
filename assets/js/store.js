@@ -1189,10 +1189,18 @@
                     });
             })
             .catch(function (err) {
-                // Status 500 berarti endpoint /api ada di server, tetapi DB/konfigurasi bermasalah
+                // Backend /api ada tetapi database belum dikonfigurasi (mis. DATABASE_URL belum diisi):
+                // pakai mode lokal agar website & login admin tetap berfungsi.
+                var message = String((err && err.message) || '');
+                var dbNotConfigured = /postgres|database_url|postgres_url|belum dikonfigurasi/i.test(message);
+                if (dbNotConfigured || (err && err.status === 404)) {
+                    apiError = '';
+                    return initLocalFallback(base);
+                }
+                // Status 500 lain: tetap tampilkan pesan error agar masalah server terlihat.
                 if (err && err.status >= 500) {
                     apiMode = true;
-                    apiError = err.message || 'Gagal terhubung ke server API.';
+                    apiError = message || 'Gagal terhubung ke server API.';
                     cache.site = normalizeSite(DEFAULT_SITE);
                     cache.images = [];
                     return [];
