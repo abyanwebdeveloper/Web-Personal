@@ -136,10 +136,6 @@
         document.getElementById('loginSubtitle').textContent = site.subtitle;
         document.getElementById('loginYear').textContent = String(new Date().getFullYear());
 
-        if (YW.isDefaultPassword()) {
-            document.getElementById('loginHint').hidden = false;
-        }
-
         var params = new URLSearchParams(window.location.search);
         if (params.has('logout')) {
             showAlert('success', 'Anda telah keluar dari panel admin.');
