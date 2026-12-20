@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>YANSHOES_WASH – Dashboard Admin</title>
-    <meta name="description" content="YANSHOES_WASH, panel admin jasa cuci sepatu pribadi.">
+    <title>YANSHOES_WASH – Cuci Sepatu Pribadi</title>
+    <meta name="description" content="YANSHOES_WASH, jasa cuci sepatu pribadi.">
     <meta name="theme-color" content="#0a8f9c">
     <link rel="icon" href="assets/img/logo.jpeg">
 
@@ -18,8 +18,6 @@
     <style>
         :root {
             --teal: #0a8f9c;
-            --teal-dark: #07747f;
-            --cream: #f4f9f8;
         }
 
         * {
@@ -77,51 +75,10 @@
             color: rgba(255, 255, 255, 0.88);
         }
 
-        .portal-button {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            margin-top: 34px;
-            padding: 15px 30px;
-            border-radius: 999px;
-            background: var(--cream);
-            color: var(--teal-dark);
-            font-family: "Bricolage Grotesque", "Segoe UI", Arial, sans-serif;
-            font-size: 1.05rem;
-            font-weight: 700;
-            text-decoration: none;
-            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.16);
-            transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
-        }
-
-        .portal-button:hover,
-        .portal-button:focus-visible {
-            background: #ffffff;
-            transform: translateY(-2px);
-            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.22);
-        }
-
-        .portal-button:focus-visible {
-            outline: 3px solid rgba(255, 255, 255, 0.65);
-            outline-offset: 4px;
-        }
-
-        .portal-button svg {
-            width: 18px;
-            height: 18px;
-        }
-
         .portal-foot {
-            margin: 44px 0 0;
+            margin: 36px 0 0;
             font-size: 0.92rem;
             color: rgba(255, 255, 255, 0.82);
-        }
-
-        .portal-foot a {
-            color: #ffffff;
-            text-decoration: underline;
-            text-underline-offset: 3px;
         }
     </style>
 </head>
@@ -132,14 +89,6 @@
 
         <h1 class="portal-brand">YANSHOES_WASH</h1>
         <p class="portal-subtitle">Cuci Sepatu Pribadi</p>
-
-        <a class="portal-button" href="admin/">
-            Buka Dashboard Admin
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-        </a>
 
         <p class="portal-foot">© <span id="year">2026</span> YANSHOES_WASH</p>
     </main>
