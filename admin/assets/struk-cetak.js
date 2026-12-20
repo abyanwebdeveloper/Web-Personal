@@ -12,7 +12,14 @@
     }
 
     function renderReceipt(order, site) {
-        var isNew = new URLSearchParams(window.location.search).has('baru');
+        var params = new URLSearchParams(window.location.search);
+        var isNew = params.has('baru');
+        try {
+            if (sessionStorage.getItem('yanshoes.printOrderNew.v1') === '1') {
+                isNew = true;
+                sessionStorage.removeItem('yanshoes.printOrderNew.v1');
+            }
+        } catch (err) { /* abaikan */ }
         var logoUrl = YW.resolveLogo(site.logo, '../');
         var total = YW.orderTotal(order);
         YW.setFavicon('favicon', logoUrl, '../');
@@ -99,6 +106,18 @@
 
         var params = new URLSearchParams(window.location.search);
         var id = (params.get('id') || '').trim();
+        if (id === '' && window.location.hash) {
+            try {
+                id = decodeURIComponent(window.location.hash.replace(/^#/, '')).trim();
+            } catch (err) {
+                id = window.location.hash.replace(/^#/, '').trim();
+            }
+        }
+        if (id === '') {
+            try {
+                id = (sessionStorage.getItem('yanshoes.printOrderId.v1') || '').trim();
+            } catch (err) { /* abaikan */ }
+        }
         var order = id !== '' ? YW.findOrder(YW.getOrders(), id) : null;
 
         if (!order) {

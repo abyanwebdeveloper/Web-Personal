@@ -1032,7 +1032,7 @@
         } else {
             html += '<div class="order-list">' +
                 recentOrders.map(function (o) {
-                    var url = 'struk-cetak.html?id=' + encodeURIComponent(o.id);
+                    var url = 'struk-cetak.html?id=' + encodeURIComponent(o.id) + '#' + encodeURIComponent(o.id);
                     return '<div class="order-row"><div class="order-info">' +
                         '<span class="order-id">' + h(o.id) + '</span>' +
                         '<span class="order-customer">' + h(o.customer) + '</span>' +
@@ -1040,7 +1040,7 @@
                         '</div><div class="order-side">' +
                         '<strong class="order-total">' + YW.rupiah(o.total) + '</strong>' +
                         '<div class="order-actions">' +
-                        '<a class="icon-btn" href="' + h(url) + '" title="Cetak ' + h(o.id) + '" aria-label="Cetak struk ' + h(o.id) + '">' + SVG.print + '</a>' +
+                        '<a class="icon-btn" href="' + h(url) + '" data-print-order="' + h(o.id) + '" title="Cetak ' + h(o.id) + '" aria-label="Cetak struk ' + h(o.id) + '">' + SVG.print + '</a>' +
                         '<button type="button" class="icon-btn icon-btn--danger" data-delete-order="' + h(o.id) + '" title="Hapus ' + h(o.id) + '" aria-label="Hapus struk ' + h(o.id) + '">' + SVG.trash + '</button>' +
                         '</div></div></div>';
                 }).join('') + '</div>';
@@ -1049,6 +1049,16 @@
             'ke printer thermal atau menyimpan sebagai PDF dari dialog print browser.</div></section></div>';
 
         var root = setView(html);
+
+        /* Simpan ID struk ke sessionStorage sebelum pindah (fallback bila server menghapus query string) */
+        root.querySelectorAll('[data-print-order]').forEach(function (link) {
+            link.addEventListener('click', function () {
+                try {
+                    sessionStorage.setItem('yanshoes.printOrderId.v1', link.getAttribute('data-print-order') || '');
+                    sessionStorage.removeItem('yanshoes.printOrderNew.v1');
+                } catch (err) { /* abaikan */ }
+            });
+        });
 
         /* Hapus struk */
         root.querySelectorAll('[data-delete-order]').forEach(function (btn) {
@@ -1276,8 +1286,12 @@
                 paid: paid,
                 note: note
             }).then(function (order) {
+                try {
+                    sessionStorage.setItem('yanshoes.printOrderId.v1', order.id);
+                    sessionStorage.setItem('yanshoes.printOrderNew.v1', '1');
+                } catch (err) { /* abaikan */ }
                 flash('success', 'Struk ' + order.id + ' berhasil dibuat.');
-                window.location.href = 'struk-cetak.html?id=' + encodeURIComponent(order.id) + '&baru=1';
+                window.location.href = 'struk-cetak.html?id=' + encodeURIComponent(order.id) + '&baru=1#' + encodeURIComponent(order.id);
             }).catch(function (err) {
                 if (submitBtn) submitBtn.disabled = false;
                 errs.push((err && err.message) || 'Struk gagal disimpan.');
