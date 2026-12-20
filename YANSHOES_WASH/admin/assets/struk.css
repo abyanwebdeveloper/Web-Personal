@@ -1,0 +1,575 @@
+/* ==========================================================================
+   YANSHOES_WASH – Halaman cetak struk pembayaran
+   ========================================================================== */
+
+:root {
+    --teal: #0a8f9c;
+    --teal-deep: #076772;
+    --ink: #06323a;
+    --ink-soft: #3d5f66;
+    --muted: #6d8990;
+    --border: #d8ecee;
+    --green: #1e9e6a;
+    --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+    --font-body: "Figtree", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-body);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+    margin: 0;
+}
+
+.struk-body {
+    min-height: 100vh;
+    padding: 26px 16px 40px;
+    background:
+        radial-gradient(circle at 12% 4%, rgba(10, 143, 156, 0.12), transparent 34%),
+        radial-gradient(circle at 88% 0%, rgba(255, 198, 92, 0.14), transparent 30%),
+        #f2fafb;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* ---------- Aksi (tidak ikut tercetak) ---------- */
+
+.struk-actions {
+    width: 100%;
+    max-width: 640px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.struk-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 13px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid var(--border);
+    color: var(--ink-soft);
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+        border-color 0.15s,
+        color 0.15s,
+        transform 0.15s;
+}
+
+.struk-back:hover {
+    border-color: #b7dfe4;
+    color: var(--teal-deep);
+    transform: translateY(-1px);
+}
+
+.struk-action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.struk-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1.5px solid transparent;
+    font: 600 0.88rem var(--font-body);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background 0.15s,
+        border-color 0.15s,
+        transform 0.15s,
+        box-shadow 0.15s;
+}
+
+.struk-btn:active {
+    transform: translateY(1px);
+}
+
+.struk-btn--primary {
+    background: var(--teal-deep);
+    color: #fff;
+    box-shadow: 0 12px 24px -16px rgba(6, 103, 114, 0.8);
+}
+
+.struk-btn--primary:hover {
+    background: #065a64;
+}
+
+.struk-btn--ghost {
+    background: #fff;
+    border-color: var(--border);
+    color: var(--ink-soft);
+}
+
+.struk-btn--ghost:hover {
+    border-color: #b7dfe4;
+    color: var(--teal-deep);
+}
+
+.struk-created {
+    max-width: 380px;
+    width: 100%;
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #e8f8f1;
+    border: 1px solid #bfe8d6;
+    color: #14724d;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.struk-created span {
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    margin-right: 4px;
+    border-radius: 50%;
+    background: var(--green);
+    color: #fff;
+    font-size: 0.7rem;
+    vertical-align: 1px;
+}
+
+/* ---------- Kertas struk ---------- */
+
+.receipt {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    padding: 26px 24px 24px;
+    background:
+        linear-gradient(180deg, #ffffff 0%, #fdffff 100%);
+    border: 1px solid #e2eff0;
+    border-radius: 6px;
+    box-shadow:
+        0 30px 60px -30px rgba(6, 50, 58, 0.32),
+        0 2px 6px rgba(6, 50, 58, 0.04);
+}
+
+.receipt::before,
+.receipt::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 8px;
+    background:
+        radial-gradient(circle at 5px 0, transparent 4.5px, #f2fafb 5px) repeat-x;
+    background-size: 10px 8px;
+    pointer-events: none;
+}
+
+.receipt::before {
+    top: -1px;
+    transform: rotate(180deg);
+}
+
+.receipt::after {
+    bottom: -1px;
+}
+
+.receipt-head {
+    text-align: center;
+}
+
+.receipt-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.receipt-logo {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid #eaf6f7;
+    background: #fff;
+}
+
+.receipt-logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.receipt-logo img[src$="logo.jpeg"] {
+    transform: scale(1.34);
+}
+
+.receipt-brand-name {
+    font-family: var(--font-display);
+    font-size: 1.02rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    line-height: 1.15;
+}
+
+.receipt-brand-sub {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+}
+
+.receipt-doc-title {
+    margin-top: 14px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.receipt-no {
+    margin-top: 3px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+}
+
+.receipt-divider {
+    height: 1px;
+    margin: 14px 0;
+    background: repeating-linear-gradient(
+        90deg,
+        #d3e8ea 0,
+        #d3e8ea 4px,
+        transparent 4px,
+        transparent 8px
+    );
+}
+
+.receipt-divider--dashed {
+    margin-top: 18px;
+}
+
+.receipt-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 0;
+}
+
+.receipt-meta > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: 0.8rem;
+}
+
+.receipt-meta dt {
+    flex: none;
+    color: var(--muted);
+}
+
+.receipt-meta dd {
+    margin: 0;
+    text-align: right;
+    font-weight: 600;
+    color: var(--ink-soft);
+    line-height: 1.4;
+}
+
+/* ---------- Item ---------- */
+
+.receipt-items {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.79rem;
+}
+
+.receipt-items th {
+    padding: 0 0 7px;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--muted);
+    border-bottom: 1px dashed #d3e8ea;
+}
+
+.receipt-items td {
+    padding: 7px 0 0;
+    vertical-align: top;
+}
+
+.receipt-items tbody tr + tr td {
+    padding-top: 8px;
+}
+
+.receipt-items .num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.receipt-items th + th,
+.receipt-items td + td {
+    padding-left: 7px;
+}
+
+.receipt-items td.num {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.receipt-items th.num {
+    text-align: right;
+}
+
+.receipt-items td:first-child {
+    padding-right: 8px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+/* ---------- Total ---------- */
+
+.receipt-totals {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.receipt-total-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 3px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.receipt-total-row strong {
+    font-family: var(--font-display);
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: var(--teal-deep);
+    letter-spacing: -0.01em;
+}
+
+.receipt-pay-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.78rem;
+    color: var(--muted);
+}
+
+.receipt-pay-row span:last-child {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+}
+
+.receipt-pay-row--change span:last-child {
+    color: var(--teal-deep);
+    font-weight: 600;
+}
+
+/* ---------- Catatan ---------- */
+
+.receipt-note {
+    margin-top: 13px;
+    padding: 9px 11px;
+    border-radius: 8px;
+    background: #f4fbfc;
+    border: 1px dashed #cfe7ea;
+    font-size: 0.74rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+}
+
+.receipt-note span {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+/* ---------- Stempel ---------- */
+
+.receipt-stamp {
+    display: block;
+    width: max-content;
+    margin: 16px 6px 0 auto;
+    padding: 4px 12px;
+    border: 2px double var(--green);
+    border-radius: 6px;
+    color: var(--green);
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transform: rotate(-8deg);
+    opacity: 0.72;
+}
+
+/* ---------- Footer ---------- */
+
+.receipt-foot {
+    text-align: center;
+}
+
+.receipt-thanks {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.receipt-tagline {
+    margin-top: 2px;
+    font-size: 0.74rem;
+    color: var(--muted);
+}
+
+.receipt-wa {
+    margin-top: 7px;
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    font-weight: 600;
+    color: var(--teal-deep);
+}
+
+.receipt-legal {
+    margin-top: 8px;
+    font-size: 0.65rem;
+    line-height: 1.5;
+    color: #93a9ae;
+}
+
+.struk-foot-note {
+    margin-top: 18px;
+    font-size: 0.76rem;
+    color: #8aa1a7;
+}
+
+/* ---------- Print ---------- */
+
+@page {
+    margin: 6mm;
+}
+
+@media print {
+    html,
+    body {
+        background: #fff !important;
+    }
+
+    .struk-body {
+        display: block;
+        min-height: 0;
+        padding: 0;
+        background: #fff !important;
+    }
+
+    .struk-actions,
+    .struk-created,
+    .struk-foot-note {
+        display: none !important;
+    }
+
+    .receipt {
+        width: auto;
+        max-width: 76mm;
+        margin: 0 auto;
+        padding: 5mm 4mm;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        background: #fff;
+    }
+
+    .receipt::before,
+    .receipt::after {
+        display: none;
+    }
+
+    .receipt-logo,
+    .receipt-logo img,
+    .receipt-stamp {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .receipt-total-row strong {
+        color: #000;
+    }
+
+    .receipt-pay-row--change span:last-child {
+        color: #000;
+    }
+}
+
+@media (max-width: 420px) {
+    .struk-body {
+        padding: 16px 10px 30px;
+    }
+
+    .receipt {
+        padding: 22px 17px 20px;
+    }
+
+    .struk-actions {
+        justify-content: center;
+    }
+
+    .struk-action-buttons {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .struk-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+}

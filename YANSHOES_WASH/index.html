@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>YANSHOES_WASH – Cuci Sepatu Pribadi</title>
+    <meta name="description" content="YANSHOES_WASH, jasa cuci sepatu pribadi.">
+    <meta name="theme-color" content="#0a8f9c">
+    <link rel="icon" href="assets/img/logo.jpeg" id="favicon">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body data-brand="YANSHOES_WASH">
+
+    <header class="topbar">
+        <a class="wordmark" href="#atas" aria-label="YANSHOES_WASH">
+            <span class="wordmark-dot" aria-hidden="true"></span>
+            <span id="brandWordmark">YANSHOES_WASH</span>
+        </a>
+        <nav class="topbar-nav">
+            <a class="topbar-text" href="#testimoni">Testimoni</a>
+            <a class="topbar-link" href="#harga">Lihat harga</a>
+        </nav>
+    </header>
+
+    <main id="atas">
+
+        <!-- HERO -->
+        <section class="hero">
+            <div class="hero-text">
+                <p class="hero-kicker" id="heroKicker">Cuci Sepatu Pribadi</p>
+                <h1>Sepatu bersih,<br>langkah lebih percaya diri.</h1>
+                <p class="hero-lead">
+                    Dua pilihan cuci yang jelas dan harga yang terjangkau.
+                    Pilih sesuai kondisi sepatumu.
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="#harga">Lihat harga</a>
+                </div>
+            </div>
+
+            <div class="hero-visual" id="bubbleField">
+                <div class="logo-disc">
+                    <img src="assets/img/logo.jpeg" alt="Logo YANSHOES_WASH" width="500" height="500" id="heroLogo">
+                </div>
+                <!-- gelembung dibuat oleh JavaScript -->
+            </div>
+        </section>
+
+        <!-- TESTIMONI -->
+        <section class="testi" id="testimoni">
+            <div class="testi-head">
+                <h2>Testimoni pelanggan</h2>
+                <p>Foto sepatu pelanggan setelah dicuci.</p>
+            </div>
+
+            <div class="polaroids" id="polaroids">
+                <!-- foto testimoni dirender oleh JavaScript -->
+            </div>
+        </section>
+
+        <!-- HARGA -->
+        <section class="pricing" id="harga">
+            <div class="pricing-head">
+                <h2>Harga cuci sepatu</h2>
+                <p>Harga per pasang. Atur jumlah untuk melihat total.</p>
+            </div>
+
+            <div id="pricingBody">
+                <!-- layanan & harga dirender oleh JavaScript -->
+            </div>
+
+            <div class="total-bar" id="totalBar">
+                <div>
+                    <p class="total-label">Total pesanan</p>
+                    <p class="total-val" id="totalVal">Rp 0</p>
+                </div>
+                <p class="total-hint" id="totalHint">Belum ada sepatu dipilih.</p>
+                <a class="btn btn-light" id="waBtn" href="#" aria-disabled="true">Pesan lewat WhatsApp</a>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <img src="assets/img/logo.jpeg" alt="" width="56" height="56" id="footerLogo">
+        <p><strong id="footerBrand">YANSHOES_WASH</strong></p>
+        <p id="footerSubtitle">Cuci Sepatu Pribadi</p>
+        <p class="copy">© <span id="footerYear">2026</span> <span id="footerBrand2">YANSHOES_WASH</span> ·
+            <a class="footer-admin" href="admin/">Admin</a>
+        </p>
+    </footer>
+
+    <dialog class="lightbox" id="lightbox">
+        <form method="dialog"><button class="lightbox-close" aria-label="Tutup foto">×</button></form>
+        <img src="" alt="">
+        <p class="lightbox-caption"></p>
+    </dialog>
+
+    <script src="assets/js/store.js"></script>
+    <script src="assets/js/app.js"></script>
+</body>
+
+</html>

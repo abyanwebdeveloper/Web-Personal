@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Dashboard · Admin YANSHOES_WASH</title>
+    <link rel="icon" href="../assets/img/logo.jpeg" id="favicon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="assets/admin.css">
+</head>
+
+<body class="admin-body">
+
+    <a class="skip-link" href="#konten">Lewati ke konten</a>
+
+    <div class="admin-shell">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar" aria-label="Navigasi admin">
+            <div class="sidebar-brand">
+                <a href="#/dashboard" class="sidebar-logo" aria-label="Dashboard" id="sidebarLogoLink">
+                    <img src="../assets/img/logo.jpeg" alt="" width="48" height="48" id="sidebarLogo">
+                </a>
+                <div class="sidebar-brand-text">
+                    <span class="sidebar-name" id="sidebarBrand">YANSHOES_WASH</span>
+                    <span class="sidebar-role">Panel Admin</span>
+                </div>
+                <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Tutup menu">×</button>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Menu utama">
+                <span class="nav-label">Menu</span>
+                <a class="nav-item" data-nav="dashboard" href="#/dashboard">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+                <a class="nav-item" data-nav="layanan" href="#/layanan">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" />
+                        <circle cx="7.5" cy="7.5" r="1.5" />
+                    </svg>
+                    <span>Layanan &amp; Harga</span>
+                    <span class="nav-badge" id="badgeLayanan">0</span>
+                </a>
+                <a class="nav-item" data-nav="testimoni" href="#/testimoni">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="3" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <path d="M21 15l-5-5L5 21" />
+                    </svg>
+                    <span>Testimoni</span>
+                    <span class="nav-badge" id="badgeTestimoni">0</span>
+                </a>
+                <a class="nav-item" data-nav="struk" href="#/struk">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
+                        <path d="M9 8h6M9 12h6" />
+                    </svg>
+                    <span>Struk &amp; Pembayaran</span>
+                    <span class="nav-badge" id="badgeStruk" hidden>0</span>
+                </a>
+                <a class="nav-item" data-nav="pengaturan" href="#/pengaturan">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h7M15 18h5" />
+                        <circle cx="15" cy="6" r="2" />
+                        <circle cx="9" cy="12" r="2" />
+                        <circle cx="13" cy="18" r="2" />
+                    </svg>
+                    <span>Pengaturan</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-foot">
+                <a class="side-link" href="../index.html" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14 4h6v6M20 4l-9 9M10 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4" />
+                    </svg>
+                    <span>Lihat website</span>
+                </a>
+                <form class="logout-form" id="logoutForm">
+                    <button type="submit" class="side-link side-link--danger">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9" />
+                        </svg>
+                        <span>Keluar</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+        <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+        <!-- KONTEN -->
+        <div class="admin-main">
+
+            <header class="admin-topbar">
+                <button type="button" class="menu-toggle" id="menuToggle" aria-label="Buka menu"
+                    aria-controls="sidebar" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" aria-hidden="true">
+                        <path d="M4 7h16M4 12h16M4 17h16" />
+                    </svg>
+                </button>
+
+                <div class="topbar-title">
+                    <span class="topbar-eyebrow" id="pageEyebrow">Ringkasan toko</span>
+                    <h1 id="pageTitle">Dashboard</h1>
+                </div>
+
+                <div class="topbar-user" id="topbarUser">
+                    <span class="avatar" id="topbarAvatar" aria-hidden="true">A</span>
+                    <span class="topbar-username" id="topbarUsername">admin</span>
+                </div>
+            </header>
+
+            <main class="admin-content" id="konten">
+                <div class="flash-stack" id="flashHost" aria-live="polite"></div>
+                <div id="viewRoot"></div>
+            </main>
+
+            <footer class="admin-footer">
+                <span>&copy; <span id="footerYear">2026</span> <span id="footerBrand">YANSHOES_WASH</span> · Panel
+                    Admin</span>
+                <a href="../index.html" target="_blank" rel="noopener">Buka halaman depan &rarr;</a>
+            </footer>
+
+        </div><!-- /admin-main -->
+    </div><!-- /admin-shell -->
+
+    <script src="../assets/js/store.js"></script>
+    <script src="assets/vendor/bcrypt.min.js"></script>
+    <script src="assets/admin.js"></script>
+</body>
+
+</html>
