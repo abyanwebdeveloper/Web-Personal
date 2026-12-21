@@ -21,7 +21,7 @@ Ringan, responsif, dan siap produksi di **Vercel** (Node.js Serverless API + Pos
 
 | Bagian | Kemampuan |
 | --- | --- |
-| **Halaman Depan** | Hero section dengan logo & animasi gelembung sabun interaktif, galeri testimoni polaroid + modal lightbox, kartu layanan dengan stepper jumlah pasang (`0–99`), hitung total otomatis, dan tombol **Pesan lewat WhatsApp** (`wa.me`) yang otomatis menyusun rincian pesanan. |
+| **Halaman Depan** | Hero section dengan logo & animasi gelembung sabun interaktif, badge harga mulai, section **Keunggulan**, **Cara Kerja**, galeri testimoni polaroid + modal lightbox (tampil otomatis bila ada foto), kartu layanan dengan stepper jumlah pasang (`0–99`), hitung total otomatis, **FAQ** akordeon, CTA WhatsApp, navigasi seluler, serta tombol **Pesan lewat WhatsApp** (`wa.me`) yang otomatis menyusun rincian pesanan. |
 | **Dashboard Admin** | Ringkasan jumlah layanan, foto testimoni, status WhatsApp, kisaran harga, info toko, serta peringatan jika masih memakai password bawaan. |
 | **Layanan & Harga** | Tambah, edit, dan hapus layanan (maks. 8 layanan, harga `Rp 500 – Rp 100.000.000`). Perubahan langsung tersinkronisasi ke halaman depan. |
 | **Testimoni & Logo** | Unggah foto JPG/PNG/WebP (validasi *magic bytes* + dekode gambar), edit caption (maks. 100 karakter), serta ganti/reset logo toko. |

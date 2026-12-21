@@ -5,65 +5,244 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>YANSHOES_WASH – Cuci Sepatu Pribadi</title>
-    <meta name="description" content="YANSHOES_WASH, jasa cuci sepatu pribadi.">
+    <meta name="description"
+        content="YANSHOES_WASH, jasa cuci sepatu pribadi dengan harga transparan. Pilih layanan, hitung total, dan pesan langsung via WhatsApp.">
     <meta name="theme-color" content="#0a8f9c">
+    <meta name="color-scheme" content="light">
+
+    <!-- Open Graph / Social -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:site_name" content="YANSHOES_WASH">
+    <meta property="og:title" content="YANSHOES_WASH – Cuci Sepatu Pribadi">
+    <meta property="og:description"
+        content="Jasa cuci sepatu pribadi dengan harga transparan. Pilih layanan, hitung total, dan pesan langsung via WhatsApp.">
+    <meta property="og:image" content="assets/img/logo.jpeg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="YANSHOES_WASH – Cuci Sepatu Pribadi">
+    <meta name="twitter:description"
+        content="Jasa cuci sepatu pribadi dengan harga transparan. Pilih layanan, hitung total, dan pesan langsung via WhatsApp.">
+    <meta name="twitter:image" content="assets/img/logo.jpeg">
+
     <link rel="icon" type="image/png" href="assets/img/favicon-round.png" id="favicon">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
     <script>
         window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
     <script defer src="/_vercel/insights/script.js"></script>
+
+    <script type="application/ld+json" id="siteSchema">
+    {
+        "@context": "https://schema.org",
+        "@type": "LocalBusiness",
+        "name": "YANSHOES_WASH",
+        "description": "Jasa cuci sepatu pribadi dengan harga transparan.",
+        "image": "assets/img/logo.jpeg",
+        "telephone": "+6285735156896",
+        "priceRange": "Rp",
+        "makesOffer": [
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Simple Clean" }, "price": "10000", "priceCurrency": "IDR" },
+            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Deep Clean" }, "price": "12000", "priceCurrency": "IDR" }
+        ]
+    }
+    </script>
 </head>
 
 <body data-brand="YANSHOES_WASH">
+    <a class="skip-link" href="#atas">Lewati ke konten utama</a>
 
-    <header class="topbar">
+    <header class="topbar" id="topbar">
         <a class="wordmark" href="#atas" aria-label="YANSHOES_WASH">
             <span class="wordmark-logo">
                 <img src="assets/img/logo.jpeg" alt="" width="34" height="34" id="navLogo">
             </span>
             <span id="brandWordmark">YANSHOES_WASH</span>
         </a>
-        <nav class="topbar-nav">
-            <a class="topbar-text" href="#testimoni">Testimoni</a>
-            <a class="topbar-link" href="#harga">Lihat harga</a>
+
+        <nav class="topbar-nav" aria-label="Navigasi utama">
+            <a class="topbar-text" href="#layanan">Keunggulan</a>
+            <a class="topbar-text" href="#cara-kerja">Cara Kerja</a>
+            <a class="topbar-text" href="#harga">Harga</a>
+            <a class="topbar-text" href="#testimoni" data-testi-link hidden>Testimoni</a>
+            <a class="topbar-text" href="#faq">FAQ</a>
+            <a class="topbar-link" href="#harga">Pesan Sekarang</a>
+        </nav>
+
+        <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="mobileNav"
+            aria-label="Buka menu navigasi">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <nav class="mobile-nav" id="mobileNav" aria-label="Navigasi seluler">
+            <a href="#layanan">Keunggulan</a>
+            <a href="#cara-kerja">Cara Kerja</a>
+            <a href="#harga">Harga</a>
+            <a href="#testimoni" data-testi-link hidden>Testimoni</a>
+            <a href="#faq">FAQ</a>
+            <a class="mobile-cta" href="#harga">Pesan Sekarang</a>
         </nav>
     </header>
 
     <main id="atas">
 
         <!-- HERO -->
-        <section class="hero">
+        <section class="hero" aria-labelledby="heroTitle">
             <div class="hero-text">
                 <p class="hero-kicker" id="heroKicker">Cuci Sepatu Pribadi</p>
-                <h1>Sepatu bersih,<br>langkah lebih percaya diri.</h1>
+                <h1 id="heroTitle">Sepatu bersih,<br>langkah lebih percaya diri.</h1>
                 <p class="hero-lead">
                     Dua pilihan cuci yang jelas dan harga yang terjangkau.
-                    Pilih sesuai kondisi sepatumu.
+                    Pilih sesuai kondisi sepatumu, hitung totalnya, lalu pesan langsung.
                 </p>
                 <div class="hero-actions">
                     <a class="btn btn-primary" href="#harga">Lihat harga</a>
+                    <a class="btn btn-ghost" id="heroWa" href="#" target="_blank" rel="noopener" hidden>
+                        Konsultasi via WhatsApp
+                    </a>
                 </div>
+                <ul class="hero-trust" aria-label="Keunggulan singkat">
+                    <li>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 6 9 17l-5-5" />
+                        </svg>
+                        Harga jelas di awal
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 6 9 17l-5-5" />
+                        </svg>
+                        Pilih sesuai kondisi sepatu
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 6 9 17l-5-5" />
+                        </svg>
+                        Pesan mudah via WhatsApp
+                    </li>
+                </ul>
             </div>
 
             <div class="hero-visual" id="bubbleField">
                 <div class="logo-disc">
-                    <img src="assets/img/logo.jpeg" alt="Logo YANSHOES_WASH" width="500" height="500" id="heroLogo">
+                    <img src="assets/img/logo.jpeg" alt="Logo YANSHOES_WASH" width="500" height="500" id="heroLogo"
+                        fetchpriority="high">
+                </div>
+                <div class="price-badge" id="priceBadge" hidden>
+                    <span>Mulai</span>
+                    <strong id="priceFrom">Rp 10.000</strong>
+                    <em>/ pasang</em>
                 </div>
                 <!-- gelembung dibuat oleh JavaScript -->
             </div>
         </section>
 
+        <!-- KEUNGGULAN -->
+        <section class="band-light" id="layanan" aria-labelledby="layananTitle">
+            <div class="section">
+                <div class="section-head">
+                    <p class="eyebrow">Kenapa YANSHOES_WASH</p>
+                    <h2 id="layananTitle">Perawatan sepatu yang rapi dan transparan.</h2>
+                    <p>Kami fokus pada hal sederhana: sepatu dicuci dengan teliti, harga disepakati sejak awal, dan
+                        proses pemesanan yang mudah.</p>
+                </div>
+
+                <div class="feature-grid">
+                    <article class="feature-card">
+                        <span class="feature-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                            </svg>
+                        </span>
+                        <h3>Harga transparan</h3>
+                        <p>Harga per pasang tertera jelas di kalkulator. Total otomatis dihitung sebelum kamu memesan.
+                        </p>
+                    </article>
+
+                    <article class="feature-card">
+                        <span class="feature-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22a7 7 0 0 0 7-7c0-4-3-5-3-9a3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 4-3 5-3 9a7 7 0 0 0 5 7z" />
+                            </svg>
+                        </span>
+                        <h3>Pilih sesuai kondisi</h3>
+                        <p>Ada pilihan pembersihan ringan untuk menyegarkan sepatu dan pembersihan menyeluruh untuk
+                            sepatu yang lebih kotor.</p>
+                    </article>
+
+                    <article class="feature-card">
+                        <span class="feature-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                            </svg>
+                        </span>
+                        <h3>Pesan tanpa ribet</h3>
+                        <p>Cukup atur jumlah pasang, lalu kirim rincian pesanan langsung ke WhatsApp kami dalam satu
+                            klik.</p>
+                    </article>
+
+                    <article class="feature-card">
+                        <span class="feature-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m12 3 1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1z" />
+                            </svg>
+                        </span>
+                        <h3>Hasil rapi &amp; higienis</h3>
+                        <p>Sepatu dibersihkan dengan teliti hingga detail, lalu ditata rapi sebelum dikembalikan ke
+                            pemiliknya.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- CARA KERJA -->
+        <section class="steps" id="cara-kerja" aria-labelledby="caraKerjaTitle">
+            <div class="section">
+                <div class="section-head">
+                    <p class="eyebrow">Cara Kerja</p>
+                    <h2 id="caraKerjaTitle">Pesan dalam tiga langkah mudah.</h2>
+                    <p>Tidak perlu daftar akun atau isi formulir panjang. Semua bisa diselesaikan lewat WhatsApp.</p>
+                </div>
+
+                <ol class="step-grid">
+                    <li class="step-card">
+                        <span class="step-num" aria-hidden="true">01</span>
+                        <h3>Pilih layanan &amp; jumlah</h3>
+                        <p>Atur jumlah pasang di kalkulator harga. Subtotal dan total pesanan langsung terlihat.</p>
+                    </li>
+                    <li class="step-card">
+                        <span class="step-num" aria-hidden="true">02</span>
+                        <h3>Kirim pesanan via WhatsApp</h3>
+                        <p>Klik tombol pesan—rincian layanan, jumlah, dan total otomatis terisi di chat.</p>
+                    </li>
+                    <li class="step-card">
+                        <span class="step-num" aria-hidden="true">03</span>
+                        <h3>Konfirmasi &amp; serahkan sepatu</h3>
+                        <p>Kami konfirmasi jadwal dan detail pengerjaan, lalu sepatu dicuci hingga bersih.</p>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
         <!-- TESTIMONI -->
-        <section class="testi" id="testimoni">
+        <section class="testi" id="testimoni" aria-labelledby="testimoniTitle" hidden>
             <div class="testi-head">
-                <h2>Testimoni pelanggan</h2>
+                <p class="eyebrow">Testimoni</p>
+                <h2 id="testimoniTitle">Testimoni pelanggan</h2>
                 <p>Foto sepatu pelanggan setelah dicuci.</p>
             </div>
 
@@ -73,10 +252,11 @@
         </section>
 
         <!-- HARGA -->
-        <section class="pricing" id="harga">
+        <section class="pricing" id="harga" aria-labelledby="hargaTitle">
             <div class="pricing-head">
-                <h2>Harga cuci sepatu</h2>
-                <p>Harga per pasang. Atur jumlah untuk melihat total.</p>
+                <p class="eyebrow eyebrow-light">Daftar Harga</p>
+                <h2 id="hargaTitle">Harga cuci sepatu</h2>
+                <p>Harga per pasang. Atur jumlah untuk melihat total pesanan secara otomatis.</p>
             </div>
 
             <div id="pricingBody">
@@ -93,20 +273,98 @@
             </div>
         </section>
 
+        <!-- FAQ -->
+        <section class="faq" id="faq" aria-labelledby="faqTitle">
+            <div class="section">
+                <div class="section-head">
+                    <p class="eyebrow">FAQ</p>
+                    <h2 id="faqTitle">Pertanyaan yang sering diajukan</h2>
+                    <p>Belum menemukan jawaban yang kamu cari? Silakan tanya langsung lewat WhatsApp.</p>
+                </div>
+
+                <div class="faq-list">
+                    <details class="faq-item">
+                        <summary>
+                            Apa perbedaan pilihan layanan yang tersedia?
+                            <span class="faq-icon" aria-hidden="true">+</span>
+                        </summary>
+                        <p class="faq-answer">Setiap layanan dibedakan dari tingkat pembersihannya: ada pilihan ringan
+                            untuk menyegarkan sepatu dan pilihan menyeluruh untuk sepatu yang lebih kotor. Nama,
+                            deskripsi, dan harga tiap layanan tertera pada daftar harga di atas.</p>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary>
+                            Bagaimana cara memesan?
+                            <span class="faq-icon" aria-hidden="true">+</span>
+                        </summary>
+                        <p class="faq-answer">Pilih layanan dan atur jumlah pasang di kalkulator harga, lalu klik
+                            <strong>Pesan lewat WhatsApp</strong>. Rincian pesanan beserta total akan otomatis terisi
+                            di chat sehingga kamu tinggal mengirimkannya.</p>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary>
+                            Berapa lama pengerjaan cuci sepatu?
+                            <span class="faq-icon" aria-hidden="true">+</span>
+                        </summary>
+                        <p class="faq-answer">Waktu pengerjaan dapat berbeda tergantung kondisi dan jumlah sepatu. Untuk
+                            estimasi yang paling akurat, silakan konfirmasi melalui WhatsApp sebelum menyerahkan
+                            sepatu.</p>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary>
+                            Metode pembayaran apa saja yang diterima?
+                            <span class="faq-icon" aria-hidden="true">+</span>
+                        </summary>
+                        <p class="faq-answer">Pembayaran dapat dilakukan secara tunai, QRIS, transfer bank, atau
+                            e-wallet. Detail pembayaran akan dikonfirmasi saat pemesanan melalui WhatsApp.</p>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary>
+                            Boleh tanya dulu sebelum memesan?
+                            <span class="faq-icon" aria-hidden="true">+</span>
+                        </summary>
+                        <p class="faq-answer">Tentu. Gunakan tombol <strong>Konsultasi via WhatsApp</strong> di bagian
+                            atas untuk menanyakan kondisi sepatu, layanan yang cocok, dan ketersediaan jadwal.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA -->
+        <section class="cta-band" aria-labelledby="ctaTitle">
+            <div class="cta-inner">
+                <div class="cta-text">
+                    <h2 id="ctaTitle">Siap bikin sepatumu bersih kembali?</h2>
+                    <p>Hitung harga dalam hitungan detik, lalu pesan langsung lewat WhatsApp. Praktis tanpa ribet.</p>
+                </div>
+                <div class="cta-actions">
+                    <a class="btn btn-light" href="#harga">Lihat harga</a>
+                    <a class="btn btn-outline-light" id="ctaWa" href="#" target="_blank" rel="noopener" hidden>
+                        Chat WhatsApp
+                    </a>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <footer class="footer">
         <div class="footer-inner">
             <div class="footer-brand">
                 <div class="footer-brand-head">
-                    <img src="assets/img/logo.jpeg" alt="" width="52" height="52" id="footerLogo">
+                    <img src="assets/img/logo.jpeg" alt="" width="52" height="52" id="footerLogo" loading="lazy">
                     <div>
                         <p class="footer-name"><strong id="footerBrand">YANSHOES_WASH</strong></p>
                         <p class="footer-sub" id="footerSubtitle">Cuci Sepatu Pribadi</p>
                     </div>
                 </div>
                 <p class="footer-desc">
-                    Perawatan cuci sepatu yang rapi, bersih, dan transparan dengan pilihan layanan sesuai kondisi sepatumu.
+                    Perawatan cuci sepatu yang rapi, bersih, dan transparan dengan pilihan layanan sesuai kondisi
+                    sepatumu.
                 </p>
             </div>
 
@@ -114,14 +372,18 @@
                 <h2 class="footer-heading">Navigasi</h2>
                 <ul class="footer-links">
                     <li><a href="#atas">Beranda</a></li>
-                    <li><a href="#testimoni">Testimoni Pelanggan</a></li>
+                    <li><a href="#layanan">Keunggulan</a></li>
+                    <li><a href="#cara-kerja">Cara Kerja</a></li>
                     <li><a href="#harga">Daftar Harga</a></li>
+                    <li><a href="#testimoni" data-testi-link hidden>Testimoni Pelanggan</a></li>
+                    <li><a href="#faq">FAQ</a></li>
                 </ul>
             </div>
 
             <div class="footer-col">
                 <h2 class="footer-heading">Pemesanan</h2>
-                <p class="footer-note">Atur jumlah pasang di kalkulator harga lalu kirim pesanan langsung lewat WhatsApp.</p>
+                <p class="footer-note">Atur jumlah pasang di kalkulator harga lalu kirim pesanan langsung lewat
+                    WhatsApp.</p>
                 <a class="footer-wa" id="footerWa" href="#" target="_blank" rel="noopener" hidden>
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -129,11 +391,13 @@
                     </svg>
                     <span>Chat WhatsApp</span>
                 </a>
+                <p class="footer-number" id="footerWaNumber"></p>
             </div>
         </div>
 
         <div class="footer-bottom">
-            <p class="copy">© <span id="footerYear">2026</span> <span id="footerBrand2">YANSHOES_WASH</span>. Seluruh hak cipta dilindungi.</p>
+            <p class="copy">© <span id="footerYear">2026</span> <span id="footerBrand2">YANSHOES_WASH</span>. Seluruh hak
+                cipta dilindungi.</p>
             <a class="footer-top" href="#atas">Kembali ke atas ↑</a>
         </div>
     </footer>

@@ -259,7 +259,20 @@
         subtitle: 'Cuci Sepatu Pribadi',
         whatsapp: '6285735156896',
         logo: DEFAULT_LOGO,
-        services: [],
+        services: [
+            {
+                id: 'simple',
+                name: 'Simple Clean',
+                price: 10000,
+                desc: 'Pembersihan ringan untuk sepatu yang hanya perlu dirapikan dan disegarkan.'
+            },
+            {
+                id: 'deep',
+                name: 'Deep Clean',
+                price: 12000,
+                desc: 'Pembersihan lebih menyeluruh untuk sepatu yang kotor dan butuh perawatan lebih.'
+            }
+        ],
         testimonials: {}
     };
 

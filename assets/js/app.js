@@ -9,12 +9,6 @@
     var YW = window.YW;
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    var PHOTO_SVG = '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" ' +
-        'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<rect x="5" y="12" width="38" height="28" rx="6" />' +
-        '<path d="M17 12l2.5-5h9L31 12" />' +
-        '<circle cx="24" cy="26" r="7" /></svg>';
-
     /* ----------------------------------------------------------------------
      * Render konten dari data situs
      * ------------------------------------------------------------------- */
@@ -34,32 +28,33 @@
         var wrap = document.getElementById('polaroids');
         if (!wrap) return;
 
-        var slotCount = Math.max(3, Math.ceil(photos.length / 3) * 3);
         var html = '';
+        var shown = 0;
 
-        for (var i = 0; i < slotCount; i++) {
-            var file = i < photos.length ? photos[i] : '';
-            var url = file ? YW.imageUrl(file) : '';
-            if (url) {
-                var caption = testimonialCaption(site, file);
-                html += '<figure class="polaroid has-photo">' +
-                    '<button type="button" class="polaroid-btn" data-full="' + YW.escapeHtml(url) + '"' +
-                    ' data-caption="' + YW.escapeHtml(caption) + '"' +
-                    ' aria-label="Perbesar foto testimoni ' + (i + 1) + '">' +
-                    '<img src="' + YW.escapeHtml(url) + '" alt="Testimoni pelanggan ' + (i + 1) + '" loading="lazy">' +
-                    '</button>' +
-                    (caption !== '' ? '<figcaption>' + YW.escapeHtml(caption) + '</figcaption>' : '') +
-                    '</figure>';
-            } else {
-                html += '<figure class="polaroid is-empty">' +
-                    '<div class="polaroid-empty">' + PHOTO_SVG +
-                    '<span>Tempat foto testimoni</span></div>' +
-                    '<figcaption>Foto belum diisi</figcaption>' +
-                    '</figure>';
-            }
-        }
+        photos.forEach(function (file) {
+            var url = YW.imageUrl(file);
+            if (!url) return;
+            var caption = testimonialCaption(site, file);
+            shown++;
+            html += '<figure class="polaroid has-photo">' +
+                '<button type="button" class="polaroid-btn" data-full="' + YW.escapeHtml(url) + '"' +
+                ' data-caption="' + YW.escapeHtml(caption) + '"' +
+                ' aria-label="Perbesar foto testimoni ' + shown + '">' +
+                '<img src="' + YW.escapeHtml(url) + '" alt="Testimoni pelanggan ' + shown + '" loading="lazy">' +
+                '</button>' +
+                (caption !== '' ? '<figcaption>' + YW.escapeHtml(caption) + '</figcaption>' : '') +
+                '</figure>';
+        });
 
         wrap.innerHTML = html;
+
+        // Sembunyikan bagian testimoni bila belum ada foto agar halaman tetap rapi.
+        var hasPhotos = shown > 0;
+        var section = document.getElementById('testimoni');
+        if (section) section.hidden = !hasPhotos;
+        document.querySelectorAll('[data-testi-link]').forEach(function (link) {
+            link.hidden = !hasPhotos;
+        });
     }
 
     function renderServices(services) {
@@ -102,6 +97,14 @@
         body.innerHTML = html;
     }
 
+    function formatWaNumber(raw) {
+        var digits = String(raw || '').replace(/\D+/g, '');
+        if (!/^62\d{8,}$/.test(digits)) return raw ? '+' + digits : '';
+        var rest = digits.slice(2);
+        var parts = [rest.slice(0, 3), rest.slice(3, 7), rest.slice(7)].filter(Boolean);
+        return '+62 ' + parts.join('-');
+    }
+
     function renderSite(site, photos) {
         var brand = site.brand;
         var logoUrl = YW.resolveLogo(site.logo, '');
@@ -113,11 +116,14 @@
         var priceList = site.services.map(function (s) {
             return s.name + ' ' + YW.rupiah(s.price);
         });
-        if (metaDesc) {
-            metaDesc.setAttribute('content', site.services.length > 0
-                ? brand + ', jasa cuci sepatu pribadi. ' + priceList.join(', ') + '.'
-                : brand + ', jasa cuci sepatu pribadi.');
-        }
+        var pageDesc = site.services.length > 0
+            ? brand + ', jasa cuci sepatu pribadi. ' + priceList.join(', ') + '.'
+            : brand + ', jasa cuci sepatu pribadi dengan harga transparan.';
+        if (metaDesc) metaDesc.setAttribute('content', pageDesc);
+        document.querySelectorAll('meta[property="og:description"], meta[name="twitter:description"]')
+            .forEach(function (m) { m.setAttribute('content', pageDesc); });
+        document.querySelectorAll('meta[property="og:title"], meta[name="twitter:title"]')
+            .forEach(function (m) { m.setAttribute('content', document.title); });
         YW.setFavicon('favicon', logoUrl, '');
 
         setText('brandWordmark', brand);
@@ -152,20 +158,73 @@
             }
         }
 
-        var footerWa = document.getElementById('footerWa');
-        if (footerWa) {
+        // Tautan WhatsApp di hero, CTA, dan footer mengikuti nomor dari admin.
+        var waTargets = [
+            { id: 'heroWa', text: 'Halo ' + brand + ', saya mau konsultasi cuci sepatu.' },
+            { id: 'ctaWa', text: 'Halo ' + brand + ', saya mau tanya layanan cuci sepatu.' },
+            { id: 'footerWa', text: 'Halo ' + brand + ', saya mau tanya layanan cuci sepatu.' }
+        ];
+        waTargets.forEach(function (item) {
+            var el = document.getElementById(item.id);
+            if (!el) return;
             if (site.whatsapp !== '') {
-                footerWa.hidden = false;
-                footerWa.href = 'https://wa.me/' + site.whatsapp + '?text=' +
-                    encodeURIComponent('Halo ' + brand + ', saya mau tanya layanan cuci sepatu.');
+                el.hidden = false;
+                el.href = 'https://wa.me/' + site.whatsapp + '?text=' + encodeURIComponent(item.text);
             } else {
-                footerWa.hidden = true;
-                footerWa.href = '#';
+                el.hidden = true;
+                el.href = '#';
+            }
+        });
+
+        var footerNumber = document.getElementById('footerWaNumber');
+        if (footerNumber) {
+            footerNumber.textContent = site.whatsapp !== '' ? formatWaNumber(site.whatsapp) : '';
+            footerNumber.hidden = site.whatsapp === '';
+        }
+
+        // Badge harga mulai di hero mengikuti layanan termurah.
+        var priceBadge = document.getElementById('priceBadge');
+        if (priceBadge) {
+            var cheapest = site.services.reduce(function (min, s) {
+                return min === null || s.price < min ? s.price : min;
+            }, null);
+            if (cheapest !== null) {
+                setText('priceFrom', YW.rupiah(cheapest));
+                priceBadge.hidden = false;
+            } else {
+                priceBadge.hidden = true;
             }
         }
 
+        updateSchema(brand, site, pageDesc);
+
         renderTestimonials(site, photos);
         renderServices(site.services);
+    }
+
+    function updateSchema(brand, site, description) {
+        var el = document.getElementById('siteSchema');
+        if (!el) return;
+        var data = {
+            '@context': 'https://schema.org',
+            '@type': 'LocalBusiness',
+            name: brand,
+            description: description,
+            image: site.logo || 'assets/img/logo.jpeg',
+            priceRange: 'Rp',
+            makesOffer: site.services.map(function (s) {
+                return {
+                    '@type': 'Offer',
+                    itemOffered: { '@type': 'Service', name: s.name, description: s.desc || undefined },
+                    price: String(s.price),
+                    priceCurrency: 'IDR'
+                };
+            })
+        };
+        if (site.whatsapp !== '') data.telephone = '+' + site.whatsapp;
+        try {
+            el.textContent = JSON.stringify(data);
+        } catch (err) { /* abaikan */ }
     }
 
     function setText(id, value) {
@@ -445,10 +504,37 @@
             markReveal(card, { delay: (i % 3) * 95 + Math.floor(i / 3) * 60, y: 36, scale: 0.94 });
         });
 
+        /* Bagian keunggulan, cara kerja, FAQ, dan CTA */
+        document.querySelectorAll('.band-light .section-head, .steps .section-head, .faq .section-head')
+            .forEach(function (head) {
+                if (head.querySelector('h2')) splitTextIntoWords(head.querySelector('h2'), 0, 55);
+                markReveal(head, { delay: 0, y: 24, scale: 0.98 });
+            });
+
+        document.querySelectorAll('.feature-card').forEach(function (card, i) {
+            markReveal(card, { delay: (i % 4) * 80, y: 30, scale: 0.97 });
+        });
+
+        document.querySelectorAll('.step-card').forEach(function (card, i) {
+            markReveal(card, { delay: (i % 3) * 90, y: 30, scale: 0.97 });
+        });
+
+        document.querySelectorAll('.faq-item').forEach(function (item, i) {
+            markReveal(item, { delay: (i % 5) * 60, y: 22, scale: 0.98 });
+        });
+
+        var ctaInner = document.querySelector('.cta-inner');
+        if (ctaInner) {
+            var ctaTitle = ctaInner.querySelector('h2');
+            if (ctaTitle) splitTextIntoWords(ctaTitle, 0, 55);
+            markReveal(ctaInner, { delay: 40, y: 28, scale: 0.98 });
+        }
+
         var pricingTitle = document.querySelector('.pricing-head h2');
         var pricingSub = document.querySelector('.pricing-head p');
         if (pricingTitle) splitTextIntoWords(pricingTitle, 0, 60);
         markReveal(pricingSub, { delay: 140, y: 20, scale: 0.98 });
+        markReveal(document.querySelector('.pricing-head .eyebrow'), { delay: 40, y: 16, scale: 0.96 });
 
         document.querySelectorAll('.tag').forEach(function (tag, i) {
             markReveal(tag, { delay: (i % 2) * 120, y: 40, scale: 0.95 });
@@ -467,10 +553,8 @@
             });
         });
 
-        /* 5. IntersectionObserver untuk elemen saat di-scroll */
-        var scrollTargets = document.querySelectorAll(
-            '.testi .rb-split, .testi .rb-reveal, .pricing .rb-split, .pricing .rb-reveal, .footer.rb-reveal'
-        );
+        /* 5. IntersectionObserver untuk semua elemen yang direveal saat di-scroll */
+        var scrollTargets = document.querySelectorAll('.rb-reveal, .rb-split');
 
         var io = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
@@ -513,8 +597,42 @@
     }
 
     /* ----------------------------------------------------------------------
+     * Menu navigasi seluler
+     * ------------------------------------------------------------------- */
+
+    function initMobileNav() {
+        var toggle = document.getElementById('navToggle');
+        var panel = document.getElementById('mobileNav');
+        if (!toggle || !panel) return;
+
+        function setOpen(open) {
+            panel.classList.toggle('is-open', open);
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            toggle.setAttribute('aria-label', open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+        }
+
+        toggle.addEventListener('click', function () {
+            setOpen(!panel.classList.contains('is-open'));
+        });
+
+        panel.addEventListener('click', function (e) {
+            if (e.target.closest('a')) setOpen(false);
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') setOpen(false);
+        });
+
+        window.addEventListener('resize', function () {
+            if (window.innerWidth > 960) setOpen(false);
+        });
+    }
+
+    /* ----------------------------------------------------------------------
      * Mulai
      * ------------------------------------------------------------------- */
+
+    initMobileNav();
 
     YW.init({ dataBase: 'data/' }).then(function () {
         var site = YW.getSite();
